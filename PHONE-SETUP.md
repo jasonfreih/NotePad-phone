@@ -47,6 +47,9 @@ doesn't merge, so reload it before editing there after using the phone.
 
 ## Not in the phone version
 
+* The Board and Timeline views. Their settings stay in `notepad.json` for the
+  desktop version. A note's status can be changed in the note itself (**⋯**), but
+  statuses are added, renamed and removed on the desktop's Board.
 * Showing files in Windows Explorer, and saving a note's files to its own folder.
   Links to files saved that way are kept, and still work on the computer.
 * Dragging in files or Outlook emails (use **📎 Attach**), and dragging column edges.

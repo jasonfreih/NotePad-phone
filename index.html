@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Notepad" />
 <meta name="theme-color" content="#181825" />
 <title>Notepad</title>
-<meta name="application-version" content="1.579" />
+<meta name="application-version" content="1.580" />
 <script defer src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
 <script defer src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <style>
@@ -5561,9 +5561,7 @@
     <button id="menu-btn" type="button" class="backup-btn" title="Storage, theme, import and export" aria-label="Menu">☰</button>
     <div class="view-switcher inline main-views">
       <button class="view-tab active" data-view="list">☰ List</button>
-      <button class="view-tab" data-view="board">⊞ Board</button>
       <button class="view-tab" data-view="table">▦ Table</button>
-      <button class="view-tab" data-view="timeline">⏱ Timeline</button>
       <button class="view-tab" data-view="tasks">✓ Tasks</button>
     </div>
     <div class="table-toolbar view-tools" id="list-toolbar">
@@ -5572,18 +5570,6 @@
       <button id="list-reset-filters" class="reset-filters-btn" title="Clear the search, folder, and tag filters">↺ Reset</button>
       <button id="new-note" title="New note">+ New</button>
     </div>
-    <div class="board-toolbar view-tools" id="board-toolbar">
-      <span style="flex:1"></span>
-      <button id="board-reset-filters" title="Clear all filters, tags, and search">↺ Reset</button>
-      <label class="swimlane-picker-label">Swim lanes:
-        <select id="board-swimlane-select"></select>
-      </label>
-      <button id="board-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show notes marked as hidden from Board &amp; Table">&#x1F441; Hidden</button>
-      <button id="board-tag-filter-btn" class="board-tag-filter-btn" title="Filter by tag">Tags: All</button>
-      <button id="board-export-pptx" title="Export this board, as filtered, to a PowerPoint file">⬇ PowerPoint</button>
-      <button id="board-color-btn" class="page-color-btn" title="Board colors">🎨</button>
-      <button id="board-add-column">+ Column</button>
-    </div>
     <div class="table-toolbar view-tools" id="table-toolbar">
       <span id="table-row-count" class="table-row-count"></span>
       <span style="flex:1"></span>
@@ -5591,7 +5577,7 @@
       <button id="table-export-excel" title="Export the visible rows to an Excel (.xlsx) file">⬇ Excel</button>
       <button id="table-export-pptx" title="Export the visible rows and columns to a PowerPoint file">⬇ PowerPoint</button>
       <button id="table-reset-filters" title="Clear all filters, tags, and search">↺ Reset</button>
-      <button id="table-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show notes marked as hidden from Board &amp; Table">&#x1F441; Hidden</button>
+      <button id="table-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show notes marked as hidden from the Table">&#x1F441; Hidden</button>
       <button id="table-tag-filter-btn" class="board-tag-filter-btn" title="Filter by tag">Tags: All</button>
       <button id="table-columns-btn" class="board-tag-filter-btn" title="Choose which columns are shown">Columns: All</button>
       <button id="table-color-btn" class="page-color-btn" title="Table colors">🎨</button>
@@ -5610,32 +5596,11 @@
       <label class="swimlane-picker-label tasks-kanban-tool">Swim lanes:
         <select id="tasks-swimlane-select"></select>
       </label>
-      <button id="tasks-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show tasks from notes marked as hidden from Board &amp; Table">&#x1F441; Hidden</button>
+      <button id="tasks-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show tasks from notes marked as hidden from the Table">&#x1F441; Hidden</button>
       <button id="tasks-tag-filter-btn" class="board-tag-filter-btn" title="Filter tasks by their note's tags">Tags: All</button>
       <button id="tasks-export-pptx" class="tasks-kanban-tool" title="Export this kanban, as filtered, to a PowerPoint file">⬇ PowerPoint</button>
       <button id="tasks-color-btn" class="page-color-btn tasks-kanban-tool" title="Kanban colors">🎨</button>
       <button id="tasks-add-column" class="tasks-kanban-tool">+ Column</button>
-    </div>
-    <div class="table-toolbar view-tools" id="timeline-toolbar">
-      <div class="view-switcher inline timeline-layout" title="Lay the timeline out as a Gantt chart or a month calendar">
-        <button type="button" class="view-tab timeline-layout-btn active" data-layout="gantt">▤ Gantt</button>
-        <button type="button" class="view-tab timeline-layout-btn" data-layout="calendar">📅 Calendar</button>
-      </div>
-      <span id="timeline-count" class="table-row-count"></span>
-      <span style="flex:1"></span>
-      <button id="timeline-views-btn" class="board-tag-filter-btn" title="Saved views: a named set of status and tag filters and sort order">View: None</button>
-      <div class="gantt-zoom timeline-gantt-tool">
-        <button id="timeline-zoom-out" type="button" title="Zoom out the time axis">−</button>
-        <button id="timeline-zoom-fit" type="button" title="Fit the whole date range to the window">Fit</button>
-        <button id="timeline-zoom-in" type="button" title="Zoom in on the time axis">+</button>
-      </div>
-      <button id="timeline-today-btn" title="Go to today">Today</button>
-      <button id="timeline-export-excel" title="Export the dated notes shown, with a column per date field, to an Excel (.xlsx) file">⬇ Excel</button>
-      <button id="timeline-export-pptx" title="Export this timeline, as filtered, to a PowerPoint file">⬇ PowerPoint</button>
-      <button id="timeline-reset-filters" title="Clear all filters, tags, and search">↺ Reset</button>
-      <button id="timeline-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show notes marked as hidden from Board &amp; Table">&#x1F441; Hidden</button>
-      <button id="timeline-status-filter-btn" class="board-tag-filter-btn" title="Filter by status">Status: All</button>
-      <button id="timeline-tag-filter-btn" class="board-tag-filter-btn" title="Filter by tag">Tags: All</button>
     </div>
     <button type="button" class="ai-open-btn ai-toolbar-btn" title="AI: ask about your notes, auto-organize, extract tasks">✨ AI</button>
   </div>
@@ -5718,10 +5683,6 @@
   </aside>
   <main>
     <div id="editor-area"></div>
-    <div id="board-area" hidden>
-      <div class="board-columns" id="board-columns"></div>
-      <div id="board-tag-filter-popup" class="tag-popup" hidden></div>
-    </div>
     <div id="table-area" hidden>
       <div id="table-tag-filter-popup" class="tag-popup" hidden></div>
       <div class="table-scroll">
@@ -5741,12 +5702,6 @@
       <div id="tasks-board" class="board-columns tasks-board" hidden></div>
       <div id="tasks-calendar" hidden></div>
       <div id="tasks-tag-filter-popup" class="tag-popup" hidden></div>
-    </div>
-    <div id="timeline-area" hidden>
-      <div id="timeline-legend" class="gantt-legend" hidden></div>
-      <div class="timeline-scroll" id="timeline-scroll"></div>
-      <div id="timeline-calendar" hidden></div>
-      <div id="timeline-tag-filter-popup" class="tag-popup" hidden></div>
     </div>
   </main>
 </div>
@@ -5847,22 +5802,6 @@
   <button type="button" class="color-presets-edit">Edit presets</button>
 </div>
 
-<div id="board-color-popup" class="page-color-popup" hidden>
-  <div class="pc-scope"></div>
-  <div class="pc-row">
-    <label>Board background</label>
-    <input type="color" class="bc-board-input" />
-    <button type="button" class="pc-reset" data-target="board">Reset</button>
-  </div>
-  <div class="color-presets-row" data-slot="board"></div>
-  <div class="pc-row">
-    <label>Columns</label>
-    <input type="color" class="bc-columns-input" />
-    <button type="button" class="pc-reset" data-target="columns">Reset</button>
-  </div>
-  <div class="color-presets-row" data-slot="columns"></div>
-  <button type="button" class="color-presets-edit">Edit presets</button>
-</div>
 
 <div id="tasks-color-popup" class="page-color-popup" hidden>
   <div class="pc-row">
@@ -6003,7 +5942,7 @@
 
 <script>
 (async () => {
-  const APP_VERSION = "1.579";
+  const APP_VERSION = "1.580";
   const STORAGE_KEY = "notepad.notes.v1";
   const THEME_KEY = "notepad.theme";
   const CUSTOM_THEMES_KEY = "notepad.customThemes.v1";
@@ -6189,6 +6128,7 @@
     base: null,               // { store, notes: [[id, signature]], ids: [] }
     folderStamp: null,        // date, size and savedAt of the file last read or written
     folderUnreadable: false,
+    desktopView: null,        // "board" | "timeline" when notepad.json was last left on one
     fileName: null,           // a notepad.json opened by hand (phones without folder access)
     fileDirty: false,         // …with changes not yet saved back to it
     extraFileKeys: {},        // anything in notepad.json this version doesn't know about
@@ -6700,6 +6640,14 @@
     return true;
   }
 
+  // The desktop version also has Board and Timeline views. The phone leaves them
+  // out but keeps everything notepad.json holds for them.
+  const DESKTOP_VIEWS = ["board", "timeline"];
+
+  function normalizeView(view) {
+    return view === "table" || view === "tasks" ? view : "list";
+  }
+
   function serializeFolderState() {
     const data = {
       version: 1,
@@ -6748,7 +6696,8 @@
       lastTextColor: state.lastTextColor,
       lastHighlight: state.lastHighlight,
       activeId: state.activeId,
-      view: state.view,
+      // A desktop view the phone doesn't have is handed back as it was.
+      view: state.view === "list" && state.desktopView ? state.desktopView : state.view,
       theme: document.documentElement.getAttribute("data-theme") || "dark",
     };
     // Written back untouched: a newer desktop version may have added them.
@@ -6830,7 +6779,8 @@
     state.lastTextColor = data.lastTextColor || null;
     state.lastHighlight = data.lastHighlight || null;
     if (typeof data.activeId === "string") state.activeId = data.activeId;
-    state.view = (data.view === "board" || data.view === "table" || data.view === "tasks" || data.view === "timeline") ? data.view : "list";
+    state.view = normalizeView(data.view);
+    state.desktopView = DESKTOP_VIEWS.includes(data.view) ? data.view : null;
     if (Array.isArray(data.customThemes)) {
       state.customThemes = normalizeCustomThemes(data.customThemes);
       injectCustomThemes();
@@ -8947,7 +8897,7 @@
     }
     state.activeId = localStorage.getItem(ACTIVE_KEY);
     const storedView = localStorage.getItem(VIEW_KEY);
-    state.view = (storedView === "board" || storedView === "table" || storedView === "tasks" || storedView === "timeline") ? storedView : "list";
+    state.view = normalizeView(storedView);
     try {
       state.customThemes = normalizeCustomThemes(JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY) || "[]"));
     } catch {
@@ -9071,15 +9021,11 @@
     state.notes.unshift(note);
     state.activeId = note.id;
     save();
-    if (state.view === "board") {
-      renderBoard();
-      openNoteModal({ focusTitle: true });
-    } else if (state.view === "table") {
+    if (state.view === "table") {
       renderTable();
       openNoteModal({ focusTitle: true });
     } else if (isMobile()) {
       if (state.view === "tasks") renderTasks();
-      else if (state.view === "timeline") renderTimeline();
       else renderList();
       openNoteModal({ focusTitle: true });
     } else {
@@ -9101,8 +9047,7 @@
       state.activeId = state.notes[0]?.id || null;
     }
     save();
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     else render();
     return true;
   }
@@ -9124,8 +9069,7 @@
     state.notes.splice(idx + 1, 0, copy);
     state.activeId = copy.id;
     save();
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     else render();
   }
 
@@ -9542,7 +9486,7 @@
       item.draggable = true;
       item.dataset.noteId = note.id;
       item.innerHTML = `
-        <input type="checkbox" class="note-hide-toggle" title="Hide from Board &amp; Table views" />
+        <input type="checkbox" class="note-hide-toggle" title="Hide from the Table" />
         <div class="note-item-content">
           <div class="note-title"></div>
           <div class="note-preview"></div>
@@ -10002,7 +9946,7 @@
         <button class="tag-btn" title="Category tag">+ Tag</button>
         <button class="ai-open-btn ai-toolbar-btn" title="AI: ask about your notes, auto-organize, extract tasks">✨ AI</button>
         <button class="fields-toggle-btn" title="Hide the fields section">▤ Fields</button>
-        <label class="note-visible-toggle" title="Show this note as a card on the Board and a row in the Table"><input type="checkbox" class="note-visible-cb" /> Board &amp; Table</label>
+        <label class="note-visible-toggle" title="Show this note as a row in the Table"><input type="checkbox" class="note-visible-cb" /> In Table</label>
         <button class="note-pptx-btn" title="Export this note to a PowerPoint file">⬇ PowerPoint</button>
         <button class="note-delete-btn" title="Delete this note">🗑 Delete</button>
         <button class="page-color-btn" title="Page colors">🎨</button>
@@ -10185,8 +10129,7 @@
       fillStatusSelect();
       statusSelect.addEventListener("change", () => {
         updateActive({ columnId: statusSelect.value });
-        if (state.view === "board") renderBoard();
-        else if (state.view === "table") renderTable();
+        if (state.view === "table") renderTable();
       });
     }
     const folderSelect = editorArea.querySelector(".note-folder-select");
@@ -10203,8 +10146,7 @@
         // status to the new folder's columns, then persist both.
         fillStatusSelect();
         updateActive({ folderId: note.folderId, columnId: note.columnId });
-        if (state.view === "board") renderBoard();
-        else if (state.view === "table") renderTable();
+        if (state.view === "table") renderTable();
       });
     }
     renderNoteFields(note);
@@ -15813,8 +15755,7 @@
 
   function refreshTagViews() {
     renderList();
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     const activeNote = getActive();
     const tagBtn = editorArea.querySelector(".tag-btn");
     if (tagBtn && activeNote) renderTagButton(tagBtn, activeNote);
@@ -16825,10 +16766,8 @@
       save();
 
       renderFolderTabs();
-      if (state.view === "board") renderBoard();
-      else if (state.view === "table") renderTable();
+      if (state.view === "table") renderTable();
       else if (state.view === "tasks") renderTasks();
-      else if (state.view === "timeline") renderTimeline();
       else render();
       renderList();
 
@@ -17037,18 +16976,12 @@
     document.querySelector(".app").classList.remove("note-modal-open");
     const backdrop = document.getElementById("note-modal-backdrop");
     if (backdrop) backdrop.remove();
-    if (state.view === "board") {
-      document.getElementById("editor-area").hidden = true;
-      renderBoard();
-    } else if (state.view === "table") {
+    if (state.view === "table") {
       document.getElementById("editor-area").hidden = true;
       renderTable();
     } else if (state.view === "tasks") {
       document.getElementById("editor-area").hidden = true;
       renderTasks();
-    } else if (state.view === "timeline") {
-      document.getElementById("editor-area").hidden = true;
-      renderTimeline();
     } else {
       render();
     }
@@ -17058,116 +16991,18 @@
     state.view = view;
     localStorage.setItem(VIEW_KEY, view);
     const app = document.querySelector(".app");
-    app.classList.toggle("board-mode", view === "board");
     app.classList.toggle("table-mode", view === "table");
     app.classList.toggle("tasks-mode", view === "tasks");
-    app.classList.toggle("timeline-mode", view === "timeline");
     document.getElementById("editor-area").hidden = view !== "list";
-    document.getElementById("board-area").hidden = view !== "board";
     document.getElementById("table-area").hidden = view !== "table";
     document.getElementById("tasks-area").hidden = view !== "tasks";
-    document.getElementById("timeline-area").hidden = view !== "timeline";
     document.querySelectorAll(".view-tab[data-view]").forEach((t) => {
       t.classList.toggle("active", t.dataset.view === view);
     });
     renderFolderTabs();
-    if (view === "board") renderBoard();
-    else if (view === "table") renderTable();
+    if (view === "table") renderTable();
     else if (view === "tasks") renderTasks();
-    else if (view === "timeline") renderTimeline({ scrollToToday: true });
     else render();
-  }
-
-  function addColumn() {
-    const name = prompt("Column name:", "New Column");
-    if (!name || !name.trim()) return;
-    scopedColumns().push({ id: uid(), name: name.trim() });
-    save();
-    renderBoard();
-  }
-
-  function renameColumn(id, name) {
-    const col = scopedColumns().find((c) => c.id === id);
-    if (!col) return;
-    const trimmed = (name || "").trim();
-    if (!trimmed) return;
-    col.name = trimmed;
-    save();
-  }
-
-  function reorderBoardColumn(srcId, targetId, placeAfter) {
-    if (!srcId || srcId === targetId) return;
-    const arr = scopedColumns();
-    const srcIdx = arr.findIndex((c) => c.id === srcId);
-    if (srcIdx === -1) return;
-    const [moved] = arr.splice(srcIdx, 1);
-    let targetIdx = arr.findIndex((c) => c.id === targetId);
-    if (targetIdx === -1) {
-      arr.splice(srcIdx, 0, moved);
-      return;
-    }
-    if (placeAfter) targetIdx += 1;
-    arr.splice(targetIdx, 0, moved);
-    save();
-    renderBoard();
-  }
-
-  const BOARD_COL_DRAG_TYPE = "application/x-kanban-col";
-
-  function attachBoardColumnDragHandlers(colEl, col) {
-    colEl.draggable = true;
-    colEl.addEventListener("dragstart", (e) => {
-      if (e.target.closest && e.target.closest(".kanban-card")) return;
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData(BOARD_COL_DRAG_TYPE, col.id);
-      e.dataTransfer.setData("text/plain", col.id);
-      colEl.classList.add("dragging");
-    });
-    colEl.addEventListener("dragend", () => {
-      colEl.classList.remove("dragging");
-      document.querySelectorAll(".board-column.drop-before, .board-column.drop-after")
-        .forEach((el) => el.classList.remove("drop-before", "drop-after"));
-    });
-    colEl.addEventListener("dragover", (e) => {
-      if (!Array.from(e.dataTransfer.types).includes(BOARD_COL_DRAG_TYPE)) return;
-      if (colEl.classList.contains("dragging")) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      const rect = colEl.getBoundingClientRect();
-      const after = e.clientX > rect.left + rect.width / 2;
-      colEl.classList.remove(after ? "drop-before" : "drop-after");
-      colEl.classList.add(after ? "drop-after" : "drop-before");
-    });
-    colEl.addEventListener("dragleave", () => {
-      colEl.classList.remove("drop-before", "drop-after");
-    });
-    colEl.addEventListener("drop", (e) => {
-      if (!Array.from(e.dataTransfer.types).includes(BOARD_COL_DRAG_TYPE)) return;
-      e.preventDefault();
-      colEl.classList.remove("drop-before", "drop-after");
-      const srcId = e.dataTransfer.getData(BOARD_COL_DRAG_TYPE);
-      if (!srcId || srcId === col.id) return;
-      const rect = colEl.getBoundingClientRect();
-      const after = e.clientX > rect.left + rect.width / 2;
-      reorderBoardColumn(srcId, col.id, after);
-    });
-  }
-
-  function deleteColumn(id) {
-    const cols = scopedColumns();
-    if (cols.length <= 1) {
-      alert("You need at least one column.");
-      return;
-    }
-    if (!confirm("Delete this column? Its notes will move to the first column.")) return;
-    const remaining = cols.filter((c) => c.id !== id);
-    setScopedColumns(remaining);
-    const firstId = remaining[0].id;
-    state.notes.forEach((n) => {
-      if (n.columnId === id) n.columnId = firstId;
-    });
-    save();
-    renderBoard();
   }
 
   // A note ticked "Hide from Board & Table" in the list stays out of both
@@ -17178,60 +17013,24 @@
 
   function updateShowHiddenButtons() {
     const count = state.notes.filter((n) => n.hidden).length;
-    for (const id of ["board-show-hidden-btn", "table-show-hidden-btn", "tasks-show-hidden-btn", "timeline-show-hidden-btn"]) {
+    for (const id of ["table-show-hidden-btn", "tasks-show-hidden-btn"]) {
       const btn = document.getElementById(id);
       if (!btn) continue;
       btn.textContent = count ? `\u{1F441} Hidden: ${count}` : "\u{1F441} Hidden";
       btn.classList.toggle("active", !!state.showHiddenNotes);
       btn.setAttribute("aria-pressed", state.showHiddenNotes ? "true" : "false");
       btn.title = state.showHiddenNotes
-        ? "Showing notes marked as hidden from Board & Table (and their tasks). Click to hide them again."
-        : "Show notes marked as hidden from Board & Table (and their tasks)";
+        ? "Showing notes marked as hidden from the Table (and their tasks). Click to hide them again."
+        : "Show notes marked as hidden from the Table (and their tasks)";
     }
   }
 
   function toggleShowHiddenNotes() {
     state.showHiddenNotes = !state.showHiddenNotes;
     save();
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     else if (state.view === "tasks") renderTasks();
-    else if (state.view === "timeline") renderTimeline();
     else updateShowHiddenButtons();
-  }
-
-  function getSwimlaneColumn() {
-    if (!state.boardSwimlaneField) return null;
-    return state.tableColumns.find((c) => c.id === state.boardSwimlaneField) || null;
-  }
-
-  function computeSwimlaneValues(col) {
-    const set = new Set();
-    for (const n of state.notes) {
-      if (isNoteHiddenFromViews(n)) continue;
-      const v = (n.tableCells && n.tableCells[col.id]) || "";
-      set.add(v);
-    }
-    if (set.size === 0) set.add("");
-    const arr = [...set];
-    arr.sort((a, b) => {
-      if (!a && b) return 1;
-      if (a && !b) return -1;
-      return a.localeCompare(b);
-    });
-    return arr;
-  }
-
-  function populateSwimlaneSelect() {
-    const sel = document.getElementById("board-swimlane-select");
-    if (!sel) return;
-    const current = state.boardSwimlaneField || "";
-    sel.innerHTML = "";
-    sel.appendChild(new Option("None", ""));
-    for (const c of state.tableColumns) {
-      sel.appendChild(new Option(c.name, c.id));
-    }
-    sel.value = state.tableColumns.some((c) => c.id === current) ? current : "";
   }
 
   function matchesTagFilter(note, filterKey) {
@@ -17391,16 +17190,6 @@
     return columnsForFolder(scopeFolderId());
   }
 
-  function setScopedColumns(arr) {
-    const fid = scopeFolderId();
-    if (fid) {
-      const folder = state.folders.find((f) => f.id === fid);
-      if (folder) folder.columns = arr;
-    } else {
-      state.columns = arr;
-    }
-  }
-
   // Board and Table colours are per folder tab, like the columns. A folder
   // keeps its own in `folder.viewColors`; the All tab's colours live in state
   // and are what a folder shows until it is given colours of its own, so
@@ -17488,10 +17277,8 @@
 
   // Re-render whichever view is currently active (used after a folder change).
   function refreshActiveView() {
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     else if (state.view === "tasks") renderTasks();
-    else if (state.view === "timeline") renderTimeline();
     else render();
   }
 
@@ -17881,161 +17668,6 @@
     return select;
   }
 
-  function buildKanbanColumn(col, firstColId, swimlaneCol, laneValue) {
-    const colEl = document.createElement("div");
-    colEl.className = "board-column";
-    colEl.dataset.colId = col.id;
-    colEl.innerHTML = `
-      <div class="column-header">
-        <span class="column-drag" title="Drag to reorder column">⋮⋮</span>
-        <span class="column-name" contenteditable="true" spellcheck="false"></span>
-        <span class="column-count"></span>
-        <button class="column-delete" title="Delete column">×</button>
-      </div>
-      <div class="column-notes"></div>
-      <button class="column-add">+ Add note</button>
-    `;
-    const nameEl = colEl.querySelector(".column-name");
-    nameEl.draggable = false;
-    nameEl.textContent = col.name;
-    nameEl.addEventListener("mousedown", (e) => e.stopPropagation());
-    nameEl.addEventListener("focus", () => { colEl.draggable = false; });
-    nameEl.addEventListener("blur", () => {
-      colEl.draggable = true;
-      const v = nameEl.textContent.trim();
-      if (v) renameColumn(col.id, v);
-      else nameEl.textContent = col.name;
-    });
-    nameEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
-      if (e.key === "Escape") { nameEl.textContent = col.name; nameEl.blur(); }
-    });
-    colEl.querySelector(".column-delete").addEventListener("click", () => deleteColumn(col.id));
-    colEl.querySelector(".column-add").addEventListener("click", () => createNote(col.id));
-    attachBoardColumnDragHandlers(colEl, col);
-
-    const notesEl = colEl.querySelector(".column-notes");
-    setupNoteDnd(notesEl, ".kanban-card", (id, beforeId) => {
-      reorderNote(id, beforeId, col.id);
-      renderBoard();
-    });
-
-    const scopedColIds = new Set(scopedColumns().map((c) => c.id));
-    const colNotes = state.notes.filter((n) => {
-      if (isNoteHiddenFromViews(n)) return false;
-      // Notes whose status isn't among the current scope's columns (e.g. mixed
-      // folders under "All") fall into the first column.
-      const effectiveCol = scopedColIds.has(n.columnId) ? n.columnId : firstColId;
-      if (effectiveCol !== col.id) return false;
-      if (swimlaneCol) {
-        const v = (n.tableCells && n.tableCells[swimlaneCol.id]) || "";
-        if (v !== laneValue) return false;
-      }
-      if (!matchesTagFilter(n, "boardTagFilter")) return false;
-      if (!matchesFolderFilter(n)) return false;
-      return true;
-    });
-    colEl.querySelector(".column-count").textContent = colNotes.length;
-
-    for (const note of colNotes) {
-      const card = document.createElement("div");
-      card.className = "kanban-card" + (note.hidden ? " card-hidden-note" : "");
-      card.draggable = true;
-      card.dataset.noteId = note.id;
-      card.innerHTML = `
-        <div class="card-title"></div>
-        <div class="card-preview"></div>
-        <div class="card-date"></div>
-      `;
-      card.querySelector(".card-title").textContent = note.title || "Untitled";
-      const preview = getPlainText(note.content).split("\n").find((l) => l.trim()) || "Empty";
-      card.querySelector(".card-preview").textContent = preview;
-      card.querySelector(".card-date").textContent = formatDate(note.updated);
-      const cardTags = getNoteTags(note);
-      if (cardTags.length > 0) {
-        const wrap = document.createElement("div");
-        wrap.className = "card-tags";
-        for (const tag of cardTags) {
-          const pill = document.createElement("span");
-          pill.className = "card-tag";
-          pill.style.background = tag.color;
-          pill.textContent = tag.name;
-          wrap.appendChild(pill);
-        }
-        card.prepend(wrap);
-      }
-      card.addEventListener("click", () => {
-        state.activeId = note.id;
-        save();
-        openNoteModal();
-      });
-      card.appendChild(makeMoveSelect(scopedColumns(), col.id, (id) => {
-        note.columnId = id;
-        note.updated = Date.now();
-        save();
-        renderBoard();
-      }));
-      notesEl.appendChild(card);
-    }
-
-    return colEl;
-  }
-
-  function renderBoard() {
-    const board = document.getElementById("board-columns");
-    if (!board) return;
-    board.innerHTML = "";
-    populateSwimlaneSelect();
-    updateShowHiddenButtons();
-    updateTagFilterButton("board-tag-filter-btn", "boardTagFilter");
-    const boardCols = scopedColumns();
-    const firstColId = boardCols[0]?.id || null;
-    const swimlaneCol = getSwimlaneColumn();
-
-    if (!swimlaneCol) {
-      board.classList.remove("has-swimlanes");
-      for (const col of boardCols) {
-        board.appendChild(buildKanbanColumn(col, firstColId, null, null));
-      }
-    } else {
-      board.classList.add("has-swimlanes");
-      const laneValues = computeSwimlaneValues(swimlaneCol);
-      for (const laneValue of laneValues) {
-        const swEl = document.createElement("div");
-        swEl.className = "swimlane";
-        const header = document.createElement("div");
-        header.className = "swimlane-header";
-        header.textContent = `${swimlaneCol.name}: ${laneValue || "(none)"}`;
-        swEl.appendChild(header);
-        const body = document.createElement("div");
-        body.className = "swimlane-body";
-        for (const col of boardCols) {
-          body.appendChild(buildKanbanColumn(col, firstColId, swimlaneCol, laneValue));
-        }
-        swEl.appendChild(body);
-        board.appendChild(swEl);
-      }
-    }
-
-    const addBtn = document.createElement("button");
-    addBtn.className = "add-column-plus";
-    addBtn.textContent = "+ Add column";
-    addBtn.addEventListener("click", addColumn);
-    board.appendChild(addBtn);
-
-    applyBoardColors();
-  }
-
-  function applyBoardColors() {
-    const bgEl = document.querySelector("#board-area .board-columns");
-    const boardBg = getViewColor("boardBg");
-    const columnsBg = getViewColor("columnsBg");
-    if (bgEl) bgEl.style.background = boardBg || "";
-    document.querySelectorAll("#board-area .board-column").forEach((el) => {
-      el.style.background = columnsBg || "";
-    });
-  }
-
   function applyTasksBoardColors() {
     const bgEl = document.getElementById("tasks-board");
     if (bgEl) bgEl.style.background = state.tasksBoardBg || "";
@@ -18045,20 +17677,6 @@
   }
 
   const columnsColorPopupHandles = {};
-
-  function openBoardColorPopup(anchor) {
-    openColumnsColorPopup(anchor, {
-      popupId: "board-color-popup",
-      areaSelector: "#board-area .board-columns",
-      columnSelector: "#board-area .board-column",
-      bgKey: "boardBg",
-      columnsKey: "columnsBg",
-      get: getViewColor,
-      set: setViewColor,
-      scopeHtml: viewColorScopeHtml,
-      apply: applyBoardColors,
-    });
-  }
 
   function openTasksColorPopup(anchor) {
     openColumnsColorPopup(anchor, {
@@ -19862,37 +19480,6 @@ th{background:#eee;text-align:left;font-weight:600}
     return true;
   }
 
-  async function exportBoardToPptx() {
-    const groups = viewBoardColumns();
-    if (!groups.length) { alert("There are no columns to export."); return false; }
-    const deckTitle = `Board · ${viewScopeName()}`;
-    const pptx = await viewPptxStart(deckTitle);
-    if (!pptx) return false;
-    const cards = groups.reduce((a, g) => a + g.notes.length, 0);
-    const swimlane = getSwimlaneColumn();
-    const details = describeBoardSettings();
-    pptxCoverSlide(pptx, deckTitle, `${cards} card${cards === 1 ? "" : "s"} in ${scopedColumns().length} column${scopedColumns().length === 1 ? "" : "s"} · ${new Date().toLocaleDateString()}`, details.length ? ["Exported with: " + details.join("; ")] : []);
-    if (!swimlane) {
-      pptxAddBoardGrid(pptx, groups, { title: deckTitle, sub: "" });
-      for (const g of groups) pptxAddBoardColumnSlides(pptx, g, "");
-    } else {
-      const lanes = [];
-      for (const g of groups) {
-        let lane = lanes.find((l) => l.value === g.lane.value);
-        if (!lane) { lane = { value: g.lane.value, groups: [] }; lanes.push(lane); }
-        lane.groups.push(g);
-      }
-      for (const lane of lanes) {
-        const laneLabel = `${swimlane.name}: ${lane.value || "(none)"}`;
-        pptxAddBoardGrid(pptx, lane.groups, { title: deckTitle, sub: laneLabel });
-        for (const g of lane.groups) pptxAddBoardColumnSlides(pptx, g, laneLabel);
-      }
-    }
-    const blob = await pptxTidyBlob(await pptx.write({ outputType: "blob" }));
-    downloadBlob(blob, viewExportFilename("board"));
-    return true;
-  }
-
   // The table as it is on screen: the visible columns, the filtered and sorted
   // rows, row colours kept, the header repeated on every slide.
   async function exportTableToPptx() {
@@ -20009,276 +19596,6 @@ th{background:#eee;text-align:left;font-weight:600}
     });
     const blob = await pptxTidyBlob(await pptx.write({ outputType: "blob" }));
     downloadBlob(blob, viewExportFilename("table"));
-    return true;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Timeline → Excel and PowerPoint
-  //
-  // Both take the Timeline as it is on screen: the same search, folder scope,
-  // tag and status filters, hidden-note rule and sort the view renders with,
-  // through collectTimelineRows(), so what is exported is what is shown.
-
-  // The distinct date fields across the rows, in the order the legend lists
-  // them and their colours are dealt: the Table's date columns first, in the
-  // order the Table shows them, then any 📅 Date fields from note bodies in
-  // the order they first appear.
-  function timelineFieldList(rows) {
-    const present = new Set();
-    for (const r of rows) for (const s of r.steps) present.add(s.label);
-    const fields = [];
-    for (const col of state.tableColumns || []) {
-      if (col.type === "date" && present.has(col.name) && !fields.includes(col.name)) fields.push(col.name);
-    }
-    for (const r of rows) for (const s of r.steps) if (!fields.includes(s.label)) fields.push(s.label);
-    return fields;
-  }
-
-  // A note's dates keyed by field; two fields with the same name share a cell.
-  function timelineDatesByField(row) {
-    const byField = new Map();
-    for (const s of row.steps) byField.set(s.label, byField.has(s.label) ? byField.get(s.label) + ", " + s.value : s.value);
-    return byField;
-  }
-
-  const timelineIsoDay = (day) => timelineDayDate(day).toISOString().slice(0, 10);
-  const TIMELINE_EXPORT_DATE = new Intl.DateTimeFormat([], { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-
-  function describeTimelineSettings() {
-    const settings = [];
-    const q = (state.search || "").trim();
-    if (q) settings.push(`search “${q}”`);
-    const statusList = timelineStatusFilterList();
-    if (statusList.length) {
-      const names = statusList.map((id) => id === "" ? "(none)" : ((scopedColumns().find((c) => c.id === id) || {}).name || "")).filter(Boolean);
-      settings.push(`status is ${names.join(" or ")}`);
-    }
-    const tagLabel = viewTagFilterLabel("timelineTagFilter");
-    if (tagLabel) settings.push(`tags: ${tagLabel}`);
-    if (state.showHiddenNotes) settings.push("notes marked hidden are being shown");
-    const sort = state.timelineSort;
-    if (sort) settings.push(`sorted by ${sort.key === "note" ? "note title" : "status"}, ${sort.dir === "desc" ? "descending" : "ascending"}`);
-    return settings;
-  }
-
-  // One sheet, one row per dated note: title, status, first and last date,
-  // the span in days, tags, then a column per date field with that field's
-  // date. Dates are ISO text so they sort as typed.
-  function exportTimelineToExcel() {
-    const rows = collectTimelineRows();
-    if (!rows.length) { alert("There are no dated notes to export."); return false; }
-    const fields = timelineFieldList(rows);
-    const headers = ["Title", "Status", "Start", "End", "Days", "Tags", ...fields];
-    const text = (v) => ({ v, num: false });
-    const data = rows.map((r) => {
-      const byField = timelineDatesByField(r);
-      const tags = (Array.isArray(r.note.tagIds) ? r.note.tagIds : []).map((id) => (getTag(id) || {}).name).filter(Boolean).join(", ");
-      return [
-        text(r.note.title || "Untitled"), text(noteStatusName(r.note)),
-        text(timelineIsoDay(r.first)), text(timelineIsoDay(r.last)), { v: r.last - r.first + 1, num: true }, text(tags),
-        ...fields.map((f) => text(byField.get(f) || "")),
-      ];
-    });
-    const safe = viewScopeName().replace(/[^\w.-]+/g, "_").slice(0, 40) || "timeline";
-    downloadBlob(buildXlsxBlob(headers, data, "Timeline"), `notepad-timeline-${safe}.xlsx`);
-    return true;
-  }
-
-  // A cover, then the Gantt chart drawn in shapes across as many slides as the
-  // rows need, then the dates as a table with a column per field.
-  async function exportTimelineToPptx() {
-    const rows = collectTimelineRows();
-    if (!rows.length) { alert("There are no dated notes to export."); return false; }
-    const tlView = activeTimelineView();
-    const deckTitle = `Timeline · ${viewScopeName()}${tlView ? ` · ${tlView.name}` : ""}`;
-    const pptx = await viewPptxStart(deckTitle);
-    if (!pptx) return false;
-    const fields = timelineFieldList(rows);
-    const colorOf = new Map(fields.map((f, i) => [f, TIMELINE_FIELD_COLORS[i % TIMELINE_FIELD_COLORS.length].slice(1).toUpperCase()]));
-    const dateCount = rows.reduce((a, r) => a + r.steps.length, 0);
-    const today = timelineTodayDay();
-    const start = timelineMonthStart(Math.min(today, ...rows.map((r) => r.first)));
-    const end = timelineMonthStart(Math.max(today, ...rows.map((r) => r.last)), 1);
-    const rangeLabel = `${TIMELINE_FORMATS.month.format(timelineDayDate(start))} – ${TIMELINE_FORMATS.month.format(timelineDayDate(end - 1))}`;
-    const notesLabel = `${rows.length} note${rows.length === 1 ? "" : "s"}`;
-    const details = describeTimelineSettings();
-    pptxCoverSlide(pptx, deckTitle,
-      `${notesLabel} · ${dateCount} date${dateCount === 1 ? "" : "s"} · ${rangeLabel} · ${new Date().toLocaleDateString()}`,
-      details.length ? ["Exported with: " + details.join("; ")] : []);
-
-    // The chart: notes down the left with their status, a month axis across
-    // the top, a bar from each note's first date to its last and a diamond per
-    // date coloured by its field, the Today line through it all. The axis
-    // always spans whole months and takes in today, as it does on screen.
-    const G = { label: 2.2, status: 0.85, days: 0.2, row: 0.34, diamond: 0.17, nameSize: 8 };
-    const chartX = PPT.x + G.label + G.status;
-    const chartW = PPT.cw - G.label - G.status;
-    const dayIn = chartW / (end - start);
-    const xOf = (day) => chartX + (day - start + 0.5) * dayIn;
-    // As on screen, a row of days sits under the months when a day number fits
-    // each day, or of week starts when those fit; otherwise the months stand
-    // alone.
-    const showDays = dayIn >= 0.16;
-    const showWeeks = !showDays && dayIn * 7 >= 0.24;
-    // Every month is named however narrow it is: the name and its size step
-    // down until one fits across, and when none does the names run upward in
-    // a taller row instead of some months going unlabelled.
-    let minMonthW = Infinity;
-    for (let c = start; c < end; c = timelineMonthStart(c, 1)) minMonthW = Math.min(minMonthW, (Math.min(timelineMonthStart(c, 1), end) - c) * dayIn);
-    const textW = (chars, size) => (chars * size * 0.5) / 72;
-    const monthYear2 = new Intl.DateTimeFormat([], { month: "short", year: "2-digit", timeZone: "UTC" });
-    const monthStyles = [
-      { fmt: (d) => TIMELINE_FORMATS.month.format(d), chars: 8, size: 9 },
-      { fmt: (d) => TIMELINE_FORMATS.month.format(d), chars: 8, size: 7 },
-      { fmt: (d) => monthYear2.format(d), chars: 6, size: 7 },
-      { fmt: (d) => TIMELINE_FORMATS.monthShort.format(d), chars: 3, size: 8 },
-      { fmt: (d) => TIMELINE_FORMATS.monthShort.format(d), chars: 3, size: 6.5 },
-      { fmt: (d) => TIMELINE_FORMATS.month.format(d), chars: 8, size: 7, rotate: true },
-      { fmt: (d) => TIMELINE_FORMATS.monthShort.format(d), chars: 3, size: 6.5, rotate: true },
-      { fmt: (d) => TIMELINE_FORMATS.monthShort.format(d).slice(0, 1), chars: 1, size: 6 },
-    ];
-    const monthStyle = monthStyles.find((s) => (s.rotate ? ptToIn(s.size * 1.3) : textW(s.chars, s.size) + 0.06) <= minMonthW) || monthStyles[monthStyles.length - 1];
-    const monthsH = monthStyle.rotate ? textW(monthStyle.chars, monthStyle.size) + 0.12 : 0.24;
-    // Short month names get a row of years above them, so a second January
-    // is never taken for the first.
-    const yearsH = monthStyle.chars <= 3 ? 0.2 : 0;
-    const axisH = yearsH + monthsH + (showDays || showWeeks ? G.days : 0);
-    const yearStart = (y) => Math.round(Date.UTC(y, 0, 1) / TIMELINE_DAY_MS);
-    const perSlide = Math.max(1, Math.floor((PPT.bodyBottom - PPT.bodyTop - axisH) / G.row));
-    const isWeekend = (d) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
-    const vline = (slide, x, y, h, color, width, dashed) =>
-      slide.addShape(pptx.ShapeType.line, { x, y, w: 0, h, line: Object.assign({ color, width }, dashed ? { dashType: "dash" } : {}) });
-    const box = (slide, x, y, w, h, color, transparency) =>
-      slide.addShape(pptx.ShapeType.rect, { x, y, w, h, fill: Object.assign({ color }, transparency ? { transparency } : {}), line: { color, width: 0 } });
-    const cellText = { fontFace: PPT.fontFace, valign: "middle", margin: 0.04, fit: "shrink" };
-    const legend = [{ text: "Date fields:  ", options: { color: PPT.muted } }];
-    fields.forEach((f, fi) => {
-      legend.push({ text: "◆ ", options: { color: colorOf.get(f) } });
-      legend.push({ text: f + (fi < fields.length - 1 ? "    " : ""), options: { color: PPT.ink } });
-    });
-    for (let i = 0; i < rows.length; i += perSlide) {
-      const page = rows.slice(i, i + perSlide);
-      const sub = rows.length > perSlide ? `notes ${i + 1}–${i + page.length} of ${rows.length} · ${rangeLabel}` : `${notesLabel} · ${rangeLabel}`;
-      const { slide, y: top } = pptxNewSlide(pptx, { title: deckTitle, sub }, i > 0);
-      const bodyTop = top + axisH;
-      const bodyH = page.length * G.row;
-
-      // Row stripes first, so the grid and shading sit on top of them.
-      page.forEach((r, ri) => { if (ri % 2 === 1) box(slide, PPT.x, bodyTop + ri * G.row, PPT.cw, G.row, "F7F7F7"); });
-
-      // The axis: column headings, a months row, then days or week starts.
-      slide.addText("Note", Object.assign({ x: PPT.x, y: top, w: G.label, h: axisH, fontSize: 10, bold: true, color: PPT.muted }, cellText));
-      slide.addText("Status", Object.assign({ x: PPT.x + G.label, y: top, w: G.status, h: axisH, fontSize: 10, bold: true, color: PPT.muted }, cellText));
-      if (yearsH) {
-        for (let yr = timelineDayDate(start).getUTCFullYear(); yearStart(yr) < end; yr++) {
-          const a = Math.max(start, yearStart(yr)), b = Math.min(end, yearStart(yr + 1));
-          const w = (b - a) * dayIn;
-          slide.addText(w >= 0.3 ? String(yr) : (w >= 0.16 ? String(yr).slice(2) : ""), { x: chartX + (a - start) * dayIn, y: top, w, h: yearsH, fontSize: 8, bold: true, color: PPT.muted, fontFace: PPT.fontFace, align: "center", valign: "middle", margin: 0, wrap: false, fill: { color: "E2E2E2" }, line: { color: "FFFFFF", width: 0.5 } });
-        }
-      }
-      for (let cursor = start; cursor < end; cursor = timelineMonthStart(cursor, 1)) {
-        const next = Math.min(timelineMonthStart(cursor, 1), end);
-        const w = (next - cursor) * dayIn;
-        const d = timelineDayDate(cursor);
-        const mx = chartX + (cursor - start) * dayIn;
-        const style = { fontSize: monthStyle.size, color: PPT.muted, fontFace: PPT.fontFace, align: "center", valign: "middle", margin: 0, wrap: false, fill: { color: PPT.tableFill }, line: { color: "FFFFFF", width: 0.5 } };
-        // A rotated box is sized before the turn, so it is laid out tall and
-        // narrow about the cell's centre and then turned to read upward.
-        if (monthStyle.rotate) slide.addText(monthStyle.fmt(d), Object.assign({ x: mx + w / 2 - monthsH / 2, y: top + yearsH + monthsH / 2 - w / 2, w: monthsH, h: w, rotate: 270 }, style));
-        else slide.addText(monthStyle.fmt(d), Object.assign({ x: mx, y: top + yearsH, w, h: monthsH }, style));
-        vline(slide, chartX + (cursor - start) * dayIn, bodyTop, bodyH, "CCCCCC", 0.75, false);
-      }
-      if (showDays || showWeeks) {
-        for (let day = start; day < end; day++) {
-          const d = timelineDayDate(day);
-          if (showWeeks && d.getUTCDay() !== 1) continue;
-          const cx = chartX + (day - start) * dayIn;
-          const w = showDays ? dayIn : Math.min(dayIn * 7, chartX + chartW - cx);
-          const weekend = showDays && isWeekend(d);
-          slide.addText(String(d.getUTCDate()), {
-            x: cx, y: top + yearsH + monthsH, w, h: G.days, fontSize: 7, bold: day === today, color: day === today ? "E05A5A" : PPT.muted,
-            fontFace: PPT.fontFace, align: "center", valign: "middle", margin: 0, fill: { color: weekend ? "E6E6E6" : "F6F6F6" }, line: { color: "FFFFFF", width: 0.5 },
-          });
-          if (weekend) box(slide, cx, bodyTop, w, bodyH, "DDDDDD", 60);
-          if (d.getUTCDate() !== 1) vline(slide, cx, bodyTop, bodyH, "E6E6E6", 0.5, false);
-        }
-      }
-
-      // The rows: title and status, the bar, then a diamond per date with the
-      // names of its fields to the right, cut short at the next marker so
-      // they never run over it — as the view does on screen.
-      page.forEach((r, ri) => {
-        const y = bodyTop + ri * G.row;
-        const cy = y + G.row / 2;
-        slide.addText(pptxCut(r.note.title || "Untitled", 70), Object.assign({ x: PPT.x, y, w: G.label, h: G.row, fontSize: 10, bold: true, color: PPT.ink }, cellText));
-        slide.addText(noteStatusName(r.note) || "—", Object.assign({ x: PPT.x + G.label, y, w: G.status, h: G.row, fontSize: 9, color: PPT.muted }, cellText));
-        if (r.last > r.first) box(slide, xOf(r.first), cy - 0.05, xOf(r.last) - xOf(r.first), 0.1, r.last < today ? "C9D3E8" : "9DB6E8");
-        const groups = [];
-        for (const s of r.steps) {
-          let g = groups.find((q) => q.day === s.day);
-          if (!g) { g = { day: s.day, steps: [] }; groups.push(g); }
-          g.steps.push(s);
-        }
-        groups.sort((p, q) => p.day - q.day);
-        groups.forEach((g, gi) => {
-          const gx = xOf(g.day);
-          g.steps.forEach((s, si) => {
-            slide.addShape(pptx.ShapeType.diamond, { x: gx - G.diamond / 2 + si * 0.06, y: cy - G.diamond / 2, w: G.diamond, h: G.diamond, fill: { color: colorOf.get(s.label) }, line: { color: "555555", width: 0.5 } });
-          });
-          const textX = gx + G.diamond / 2 + (g.steps.length - 1) * 0.06 + 0.04;
-          const limit = gi + 1 < groups.length ? xOf(groups[gi + 1].day) - G.diamond / 2 - 0.04 : chartX + chartW - 0.02;
-          const w = limit - textX;
-          const chars = Math.floor((w * 72) / (G.nameSize * 0.5));
-          if (chars < 3) return;
-          const names = pptxCut(g.steps.map((s) => s.label).join(", "), chars);
-          slide.addText(names, { x: textX, y: cy - 0.11, w, h: 0.22, fontSize: G.nameSize, color: PPT.ink, fontFace: PPT.fontFace, valign: "middle", margin: 0, wrap: false });
-        });
-      });
-      vline(slide, xOf(today), top, axisH + bodyH, "E05A5A", 1, true);
-      slide.addText("Today", { x: xOf(today) - 0.5, y: bodyTop + bodyH, w: 1, h: 0.2, fontSize: 8, color: "E05A5A", fontFace: PPT.fontFace, align: "center", valign: "top", margin: 0 });
-      slide.addText(legend, { x: PPT.x, y: 5.22, w: PPT.cw - 0.7, h: 0.3, fontSize: 9, fontFace: PPT.fontFace, valign: "middle", margin: 0, fit: "shrink" });
-    }
-
-    // The dates as a table, the header repeated on every slide it runs onto.
-    const headers = ["Note", "Status", "Start", "End", ...fields];
-    const fmtDay = (day) => TIMELINE_EXPORT_DATE.format(timelineDayDate(day));
-    const fmtIso = (iso) => iso.split(", ").map((v) => (TIMELINE_DATE_RE.test(v) ? fmtDay(timelineDayNumber(v)) : v)).join(", ");
-    const grid = rows.map((r) => {
-      const byField = timelineDatesByField(r);
-      return [pptxCut(r.note.title || "Untitled", 120), noteStatusName(r.note) || "—", fmtDay(r.first), fmtDay(r.last),
-        ...fields.map((f) => (byField.has(f) ? fmtIso(byField.get(f)) : "—"))];
-    });
-    const colW = pptxColWidths([headers, ...grid].map((row) => row.map((t) => ({ text: t }))), headers.length, PPT.cw);
-    const cplCol = colW.map((w) => pptxCharsPerLine(w - 0.12, PPT.tableSize));
-    const lineH = ptToIn(PPT.tableSize * 1.2);
-    const rowH = (cells) => Math.max(...cells.map((t, c) => pptxLines(t, cplCol[c]))) * lineH + 0.12;
-    const headerRow = headers.map((h) => ({ text: h, options: { bold: true, fill: { color: PPT.tableFill }, color: PPT.ink } }));
-    const headerH = rowH(headers);
-    let gi = 0;
-    let cont = false;
-    while (gi < rows.length) {
-      const cur = pptxNewSlide(pptx, { title: deckTitle, sub: `dates by field · ${notesLabel}` }, cont);
-      const tableRows = [headerRow];
-      const heights = [headerH];
-      let y = cur.y + headerH;
-      while (gi < rows.length) {
-        const h = rowH(grid[gi]);
-        if (tableRows.length > 1 && y + h > PPT.bodyBottom) break;
-        tableRows.push(grid[gi].map((t, c) => ({ text: t, options: Object.assign({ valign: "top" }, c === 0 ? { bold: true } : {}) })));
-        heights.push(h);
-        y += h;
-        gi++;
-      }
-      cur.slide.addTable(tableRows, {
-        x: PPT.x, y: cur.y, w: PPT.cw, colW, rowH: heights,
-        fontFace: PPT.fontFace, fontSize: PPT.tableSize, color: PPT.ink,
-        border: { type: "solid", pt: 0.75, color: "BBBBBB" }, margin: 0.06, autoPage: false,
-      });
-      cont = true;
-    }
-
-    const blob = await pptxTidyBlob(await pptx.write({ outputType: "blob" }));
-    downloadBlob(blob, viewExportFilename("timeline"));
     return true;
   }
 
@@ -20910,11 +20227,7 @@ th{background:#eee;text-align:left;font-weight:600}
     state.tableFilters = {};
     state.tableTagFilter = [];
     state.tableActiveViewId = null;
-    state.boardTagFilter = [];
     state.tasksTagFilter = [];
-    state.timelineTagFilter = [];
-    state.timelineStatusFilter = [];
-    state.timelineActiveViewId = null;
     state.folderFilter = null;
     state.search = "";
     if (searchInput) searchInput.value = "";
@@ -20922,15 +20235,10 @@ th{background:#eee;text-align:left;font-weight:600}
     if (typeof hideSearchPopup === "function") hideSearchPopup();
     save();
     updateFolderTabsActive();
-    updateTagFilterButton("board-tag-filter-btn", "boardTagFilter");
     updateTagFilterButton("table-tag-filter-btn", "tableTagFilter");
     updateTagFilterButton("tasks-tag-filter-btn", "tasksTagFilter");
-    updateTagFilterButton("timeline-tag-filter-btn", "timelineTagFilter");
-    updateTimelineStatusButton();
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     else if (state.view === "tasks") renderTasks();
-    else if (state.view === "timeline") renderTimeline();
     else render();
   }
 
@@ -21232,16 +20540,8 @@ th{background:#eee;text-align:left;font-weight:600}
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // Timeline saved views
-  //
-  // The Timeline's counterpart: a name for its status filter, tag filter and
-  // sort order, recalled with one click. Zoom and scroll position are left
-  // out — they are how far in the user happens to be looking, not what is
-  // being looked at — and the "show hidden" switch is shared by every view,
-  // so it is not part of one either.
-  // ---------------------------------------------------------------------------
-
+  // The desktop version's Timeline settings, checked as they are read so they
+  // can be written back to notepad.json just as they were.
   function normalizeTimelineSort(s) {
     if (!s || typeof s !== "object") return null;
     if ((s.key !== "note" && s.key !== "status") || (s.dir !== "asc" && s.dir !== "desc")) return null;
@@ -21260,121 +20560,6 @@ th{background:#eee;text-align:left;font-weight:600}
       tagFilter: strList(v.tagFilter),
       sort: normalizeTimelineSort(v.sort),
     };
-  }
-
-  // The Timeline as it stands right now, in the shape a view stores. The raw
-  // status list is kept (not the folder-scoped one) so a view saved in one
-  // folder does not read as modified when another folder is in view.
-  function captureTimelineViewSettings() {
-    return normalizeTimelineView({
-      id: "_",
-      name: "_",
-      statusFilter: state.timelineStatusFilter || [],
-      tagFilter: state.timelineTagFilter || [],
-      sort: state.timelineSort,
-    });
-  }
-
-  function timelineViewSignature(v) {
-    const n = normalizeTimelineView({ ...v, id: "_", name: "_" });
-    if (!n) return "";
-    return JSON.stringify({
-      statusFilter: n.statusFilter.slice().sort(),
-      tagFilter: n.tagFilter.slice().sort(),
-      sort: n.sort,
-    });
-  }
-
-  function activeTimelineView() {
-    if (!state.timelineActiveViewId) return null;
-    return (state.timelineViews || []).find((v) => v.id === state.timelineActiveViewId) || null;
-  }
-
-  function applyTimelineView(view) {
-    const v = normalizeTimelineView(view);
-    if (!v) return;
-    state.timelineStatusFilter = v.statusFilter.slice();
-    state.timelineTagFilter = v.tagFilter.slice();
-    state.timelineSort = v.sort ? { ...v.sort } : null;
-    state.timelineActiveViewId = v.id;
-    save();
-    renderTimeline();
-  }
-
-  function saveTimelineViewAs(name) {
-    const view = normalizeTimelineView({ ...captureTimelineViewSettings(), id: uid(), name });
-    if (!view) return null;
-    if (!Array.isArray(state.timelineViews)) state.timelineViews = [];
-    state.timelineViews.push(view);
-    state.timelineActiveViewId = view.id;
-    save();
-    updateTimelineViewsButton();
-    return view;
-  }
-
-  function updateTimelineView(id) {
-    const idx = (state.timelineViews || []).findIndex((v) => v.id === id);
-    if (idx < 0) return;
-    const cur = state.timelineViews[idx];
-    state.timelineViews[idx] = normalizeTimelineView({ ...captureTimelineViewSettings(), id: cur.id, name: cur.name });
-    state.timelineActiveViewId = id;
-    save();
-    updateTimelineViewsButton();
-  }
-
-  function renameTimelineView(id, name) {
-    const view = (state.timelineViews || []).find((v) => v.id === id);
-    const trimmed = (name || "").trim();
-    if (!view || !trimmed) return;
-    view.name = trimmed;
-    save();
-    updateTimelineViewsButton();
-  }
-
-  function deleteTimelineView(id) {
-    state.timelineViews = (state.timelineViews || []).filter((v) => v.id !== id);
-    if (state.timelineActiveViewId === id) state.timelineActiveViewId = null;
-    save();
-    updateTimelineViewsButton();
-  }
-
-  function updateTimelineViewsButton() {
-    const btn = document.getElementById("timeline-views-btn");
-    if (!btn) return;
-    const view = activeTimelineView();
-    if (!view) {
-      btn.textContent = "View: None";
-      btn.classList.remove("active");
-      btn.title = "Saved views: a named set of status and tag filters and sort order";
-      return;
-    }
-    const modified = timelineViewSignature(view) !== timelineViewSignature(captureTimelineViewSettings());
-    btn.textContent = `View: ${view.name}${modified ? " •" : ""}`;
-    btn.classList.add("active");
-    btn.title = modified
-      ? `Showing "${view.name}" with unsaved changes — open to update the view or pick another`
-      : `Showing the saved view "${view.name}"`;
-  }
-
-  function openTimelineViewsPopup(anchor) {
-    openSavedViewsPopup(anchor, {
-      popupClass: "timeline-views-popup",
-      views: () => state.timelineViews || [],
-      active: activeTimelineView,
-      capture: captureTimelineViewSettings,
-      signature: timelineViewSignature,
-      apply: applyTimelineView,
-      update: updateTimelineView,
-      rename: renameTimelineView,
-      remove: deleteTimelineView,
-      saveAs: saveTimelineViewAs,
-      leave: () => { state.timelineActiveViewId = null; save(); updateTimelineViewsButton(); },
-      emptyText: "No saved views yet. Pick a status and tag filter and a sort order, then save them as a view.",
-      updateTitle: "Update this view with the current filters and sort",
-      deleteText: (view) => `Delete the view "${view.name}"? The timeline itself is not changed.`,
-      leaveText: "Leave view (keep the timeline as it is)",
-      leaveTitle: "Stop tracking the saved view without changing any filter or the sort",
-    });
   }
 
   // ---------------------------------------------------------------------------
@@ -23614,740 +22799,8 @@ th{background:#eee;text-align:left;font-weight:600}
     return sorted;
   }
 
-  // ---------------------------------------------------------------------------
-  // Timeline view
-  //
-  // A Gantt chart. One row per note that holds at least one date — a 📅 Date
-  // field in its body or a value in a date column of the Table — with the notes
-  // down the left and a month/day axis across the top. Each date is a diamond
-  // on the note's row, coloured by the field it came from, and a bar joins the
-  // note's first and last dates. Notes with no date anywhere are left out.
-  // ---------------------------------------------------------------------------
-  const TIMELINE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-  const TIMELINE_DAY_MS = 86400000;
-  const TIMELINE_ROW_PX = 44;
-  const TIMELINE_LABEL_PX = 240;
-  const TIMELINE_STATUS_PX = 130;
-  const TIMELINE_FIXED_PX = TIMELINE_LABEL_PX + TIMELINE_STATUS_PX;
-  const TIMELINE_FIELD_COLORS = ["#89b4fa", "#a6e3a1", "#f9e2af", "#f38ba8", "#cba6f7", "#94e2d5", "#fab387", "#f5c2e7"];
-  // Days are counted and shown in UTC so a "YYYY-MM-DD" never drifts across a
-  // DST change the way local-time arithmetic would.
-  const TIMELINE_FORMATS = {
-    month: new Intl.DateTimeFormat([], { month: "short", year: "numeric", timeZone: "UTC" }),
-    monthShort: new Intl.DateTimeFormat([], { month: "short", timeZone: "UTC" }),
-    day: new Intl.DateTimeFormat([], { month: "short", day: "numeric", timeZone: "UTC" }),
-    full: new Intl.DateTimeFormat([], { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }),
-  };
-  let timelineZoom = 1;
-
-  // The dates a note holds, in the order they were set: Date fields as they
-  // appear in the body, then the Table's date columns left to right. Values are
-  // the stored "YYYY-MM-DD" strings.
-  function noteDateEntries(note) {
-    const entries = [];
-    if (note.content && note.content.indexOf('data-field="date"') !== -1) {
-      const doc = new DOMParser().parseFromString(note.content, "text/html");
-      doc.querySelectorAll('.form-field[data-field="date"]').forEach((el) => {
-        const d = el.querySelector(".form-date");
-        const value = d ? (d.getAttribute("data-value") || "").trim() : "";
-        if (!TIMELINE_DATE_RE.test(value)) return;
-        const labelEl = el.querySelector(".form-field-label");
-        const label = labelEl ? (labelEl.textContent || "").replace(/\s+/g, " ").trim() : "";
-        entries.push({ label: label || "Date", value });
-      });
-    }
-    const cells = note.tableCells || {};
-    for (const col of state.tableColumns || []) {
-      if (col.type !== "date") continue;
-      const value = cells[col.id] == null ? "" : String(cells[col.id]).trim();
-      if (!TIMELINE_DATE_RE.test(value)) continue;
-      entries.push({ label: col.name || "Date", value });
-    }
-    return entries;
-  }
-
-  // Statuses are the kanban columns of the folder in view; a filter left over
-  // from another folder is dropped rather than hiding everything.
-  function timelineStatusFilterList() {
-    const list = Array.isArray(state.timelineStatusFilter) ? state.timelineStatusFilter : [];
-    return list.filter((id) => id === "" || scopedColumns().some((c) => c.id === id));
-  }
-
-  function matchesTimelineStatus(note) {
-    const list = timelineStatusFilterList();
-    return !list.length || list.includes(note.columnId || "");
-  }
-
-  function updateTimelineStatusButton() {
-    const btn = document.getElementById("timeline-status-filter-btn");
-    if (!btn) return;
-    const list = timelineStatusFilterList();
-    btn.textContent = list.length ? `Status: ${list.length} selected` : "Status: All";
-    btn.classList.toggle("active", list.length > 0);
-    const head = document.querySelector("#timeline-scroll .gantt-corner.status .gantt-corner-name");
-    if (head) head.classList.toggle("active", list.length > 0);
-  }
-
-  function openTimelineStatusFilter(anchor) {
-    openStatusFilterPopup(anchor, {
-      get: timelineStatusFilterList,
-      set: (list) => { state.timelineStatusFilter = list.slice(); save(); },
-      onChange: () => { updateTimelineStatusButton(); renderTimeline({ keepScroll: true }); },
-    });
-  }
-
-  function noteStatusName(note) {
-    const col = columnsForNote(note).find((c) => c.id === note.columnId);
-    return col ? col.name : "";
-  }
-
-  // Sorting is none → ascending → descending → none, like the Table's columns.
-  function cycleTimelineSort(key) {
-    const cur = state.timelineSort;
-    if (!cur || cur.key !== key) state.timelineSort = { key, dir: "asc" };
-    else if (cur.dir === "asc") state.timelineSort = { key, dir: "desc" };
-    else state.timelineSort = null;
-    save();
-    renderTimeline({ keepScroll: true });
-  }
-
-  function makeTimelineSortButton(key, what) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "col-sort";
-    const cur = state.timelineSort;
-    const active = cur && cur.key === key;
-    btn.textContent = !active ? "↕" : (cur.dir === "asc" ? "▲" : "▼");
-    if (active) btn.classList.add("active");
-    btn.title = !active ? `Sort by ${what}` : (cur.dir === "asc" ? `Sorted by ${what}, A to Z — click for Z to A` : `Sorted by ${what}, Z to A — click to go back to date order`);
-    btn.addEventListener("click", (e) => { e.stopPropagation(); cycleTimelineSort(key); });
-    return btn;
-  }
-
-  function timelineNotes() {
-    const q = (state.search || "").trim();
-    return state.notes.filter((n) =>
-      !isNoteHiddenFromViews(n) && matchesSearch(n, q) && matchesTagFilter(n, "timelineTagFilter") &&
-      matchesTimelineStatus(n) && matchesFolderFilter(n));
-  }
-
-  function timelineDayNumber(value) {
-    const [y, m, d] = value.split("-").map(Number);
-    return Math.round(Date.UTC(y, m - 1, d) / TIMELINE_DAY_MS);
-  }
-
-  function timelineDayDate(day) {
-    return new Date(day * TIMELINE_DAY_MS);
-  }
-
-  function timelineMonthStart(day, monthsAhead) {
-    const d = timelineDayDate(day);
-    return Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (monthsAhead || 0), 1) / TIMELINE_DAY_MS);
-  }
-
-  function timelineTodayDay() {
-    const n = new Date();
-    return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / TIMELINE_DAY_MS);
-  }
-
-  // One row per dated note: its dates in the order they were set, and the first
-  // and last of them for the bar. Rows run earliest-starting first.
-  function collectTimelineRows() {
-    const rows = [];
-    for (const note of timelineNotes()) {
-      const steps = noteDateEntries(note).map((e) => ({ label: e.label, value: e.value, day: timelineDayNumber(e.value) }));
-      if (!steps.length) continue;
-      const days = steps.map((s) => s.day);
-      rows.push({ note, steps, first: Math.min(...days), last: Math.max(...days) });
-    }
-    const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true });
-    rows.sort((a, b) => a.first - b.first || a.last - b.last || byName(a.note.title || "", b.note.title || ""));
-    // A column sort goes on top of the date order, so ties stay earliest-first.
-    const sort = state.timelineSort;
-    if (sort && (sort.key === "note" || sort.key === "status")) {
-      const dir = sort.dir === "desc" ? -1 : 1;
-      const statusPos = (note) => {
-        const cols = columnsForNote(note);
-        const i = cols.findIndex((c) => c.id === note.columnId);
-        return i === -1 ? Infinity : i;
-      };
-      rows.sort((a, b) => {
-        if (sort.key === "note") return dir * byName(a.note.title || "Untitled", b.note.title || "Untitled");
-        // Statuses follow their order on the board (To do before Done), with
-        // notes that have no status last whichever way the sort runs.
-        const pa = statusPos(a.note), pb = statusPos(b.note);
-        if (pa === Infinity || pb === Infinity) return pa === pb ? 0 : (pa === Infinity ? 1 : -1);
-        return dir * (pa - pb || byName(noteStatusName(a.note), noteStatusName(b.note)));
-      });
-    }
-    return rows;
-  }
-
-  function setTimelineZoom(factor) {
-    timelineZoom = factor == null ? 1 : Math.max(0.1, Math.min(16, timelineZoom * factor));
-    renderTimeline({ keepScroll: true });
-  }
-
-  function scrollTimelineToToday(smooth) {
-    const host = document.getElementById("timeline-scroll");
-    if (!host || !host.dataset.todayX) return;
-    const visible = host.clientWidth - TIMELINE_FIXED_PX;
-    host.scrollTo({ left: Math.max(0, Number(host.dataset.todayX) - visible / 3), behavior: smooth === true ? "smooth" : "auto" });
-  }
-
-  function renderTimeline(opts) {
-    const host = document.getElementById("timeline-scroll");
-    if (!host) return;
-    updateShowHiddenButtons();
-    updateTagFilterButton("timeline-tag-filter-btn", "timelineTagFilter");
-    updateTimelineStatusButton();
-    updateTimelineViewsButton();
-
-    const layout = normalizeTimelineLayout(state.timelineLayout);
-    const calendarHost = document.getElementById("timeline-calendar");
-    document.querySelectorAll(".timeline-layout-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.layout === layout);
-    });
-    document.querySelectorAll(".timeline-gantt-tool").forEach((el) => { el.hidden = layout !== "gantt"; });
-    host.hidden = false;
-    if (calendarHost) calendarHost.hidden = true;
-
-    const rows = collectTimelineRows();
-    const dateCount = rows.reduce((a, r) => a + r.steps.length, 0);
-    const countEl = document.getElementById("timeline-count");
-    if (countEl) {
-      countEl.textContent = rows.length
-        ? `${rows.length} note${rows.length === 1 ? "" : "s"} · ${dateCount} date${dateCount === 1 ? "" : "s"}`
-        : "";
-    }
-
-    const legend = document.getElementById("timeline-legend");
-    const prev = (opts && opts.keepScroll && host.dataset.width)
-      ? { ratio: host.scrollLeft / Number(host.dataset.width), top: host.scrollTop }
-      : null;
-    host.innerHTML = "";
-    delete host.dataset.todayX;
-    delete host.dataset.width;
-    if (legend) { legend.innerHTML = ""; legend.hidden = true; }
-    if (!rows.length) {
-      const empty = document.createElement("div");
-      empty.className = "timeline-empty";
-      empty.textContent = "No dated notes to show — add a 📅 Date field to a note via the 📋 Field menu, or fill in a date column in the Table. Notes without a date stay off the timeline.";
-      host.appendChild(empty);
-      return;
-    }
-
-    // Every distinct field gets a colour, in the Table's column order, and the
-    // legend across the top names them in that order.
-    const colors = new Map(timelineFieldList(rows).map((label, i) => [label, TIMELINE_FIELD_COLORS[i % TIMELINE_FIELD_COLORS.length]]));
-    if (legend) {
-      legend.hidden = false;
-      const cap = document.createElement("span");
-      cap.className = "gantt-legend-title";
-      cap.textContent = "Date fields:";
-      legend.appendChild(cap);
-      for (const [label, color] of colors) {
-        const item = document.createElement("span");
-        item.className = "gantt-legend-item";
-        const sw = document.createElement("span");
-        sw.className = "gantt-diamond";
-        sw.style.background = color;
-        item.appendChild(sw);
-        item.appendChild(document.createTextNode(label));
-        legend.appendChild(item);
-      }
-    }
-
-    if (layout === "calendar" && calendarHost) {
-      host.hidden = true;
-      calendarHost.hidden = false;
-      renderTimelineCalendar(rows, colors);
-      return;
-    }
-
-    // The axis covers whole months from the earliest date to the latest, and
-    // always takes in today so the Today line has somewhere to be. "Fit" means
-    // the whole range spans the window; zoom scales from there.
-    const today = timelineTodayDay();
-    const start = timelineMonthStart(Math.min(today, ...rows.map((r) => r.first)));
-    const end = timelineMonthStart(Math.max(today, ...rows.map((r) => r.last)), 1);
-    const totalDays = end - start;
-    const avail = Math.max(300, host.clientWidth - TIMELINE_FIXED_PX - 2);
-    const fitPx = Math.max(3, Math.min(36, avail / totalDays));
-    const dayPx = Math.max(2, Math.min(80, fitPx * timelineZoom));
-    const width = totalDays * dayPx;
-    const x = (day) => (day - start + 0.5) * dayPx;
-    const showDays = dayPx >= 20;
-    const showWeeks = !showDays && dayPx * 7 >= 34;
-    const isWeekend = (d) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
-
-    const gantt = document.createElement("div");
-    gantt.className = "gantt";
-    gantt.style.setProperty("--gantt-label", TIMELINE_LABEL_PX + "px");
-    gantt.style.setProperty("--gantt-status", TIMELINE_STATUS_PX + "px");
-    gantt.style.setProperty("--gantt-fixed", TIMELINE_FIXED_PX + "px");
-    gantt.style.setProperty("--gantt-row", TIMELINE_ROW_PX + "px");
-
-    // Header: a months row, then days (or week starts) when there is room.
-    const head = document.createElement("div");
-    head.className = "gantt-head";
-    const corner = document.createElement("div");
-    corner.className = "gantt-corner";
-    const noteName = document.createElement("span");
-    noteName.className = "gantt-corner-name";
-    noteName.textContent = "Note";
-    corner.appendChild(noteName);
-    corner.appendChild(makeTimelineSortButton("note", "note title"));
-    head.appendChild(corner);
-    const statusCorner = document.createElement("div");
-    statusCorner.className = "gantt-corner status";
-    const statusName = document.createElement("button");
-    statusName.type = "button";
-    statusName.className = "gantt-corner-name";
-    statusName.textContent = "Status";
-    statusName.title = "Filter by status";
-    statusName.addEventListener("click", (e) => { e.stopPropagation(); openTimelineStatusFilter(statusName); });
-    statusCorner.appendChild(statusName);
-    statusCorner.appendChild(makeTimelineSortButton("status", "status"));
-    head.appendChild(statusCorner);
-    const axis = document.createElement("div");
-    axis.className = "gantt-axis";
-    axis.style.width = width + "px";
-    const months = document.createElement("div");
-    months.className = "gantt-months";
-    const days = document.createElement("div");
-    days.className = "gantt-days";
-    for (let cursor = start; cursor < end; cursor = timelineMonthStart(cursor, 1)) {
-      const d = timelineDayDate(cursor);
-      const w = (Math.min(timelineMonthStart(cursor, 1), end) - cursor) * dayPx;
-      const cell = document.createElement("div");
-      cell.className = "gantt-month";
-      cell.style.left = (cursor - start) * dayPx + "px";
-      cell.style.width = w + "px";
-      cell.textContent = w >= 70 ? TIMELINE_FORMATS.month.format(d) : (w >= 30 ? TIMELINE_FORMATS.monthShort.format(d) : "");
-      cell.title = TIMELINE_FORMATS.month.format(d);
-      months.appendChild(cell);
-    }
-    if (showDays || showWeeks) {
-      for (let day = start; day < end; day++) {
-        const d = timelineDayDate(day);
-        if (showWeeks && d.getUTCDay() !== 1) continue;
-        const cell = document.createElement("div");
-        cell.className = "gantt-day" + (showDays && isWeekend(d) ? " weekend" : "") + (day === today ? " today" : "");
-        cell.style.left = (day - start) * dayPx + "px";
-        cell.style.width = (showDays ? dayPx : dayPx * 7) + "px";
-        cell.textContent = showDays ? String(d.getUTCDate()) : TIMELINE_FORMATS.day.format(d);
-        cell.title = TIMELINE_FORMATS.full.format(d);
-        days.appendChild(cell);
-      }
-    }
-    axis.appendChild(months);
-    axis.appendChild(days);
-    head.appendChild(axis);
-    gantt.appendChild(head);
-
-    // Body: one grid of lines behind every row, the rows on top of it.
-    const body = document.createElement("div");
-    body.className = "gantt-body";
-    const grid = document.createElement("div");
-    grid.className = "gantt-grid";
-    grid.style.width = width + "px";
-    const addLine = (cls, day) => {
-      const line = document.createElement("div");
-      line.className = "gantt-line " + cls;
-      line.style.left = (day - start) * dayPx + "px";
-      grid.appendChild(line);
-    };
-    for (let cursor = start; cursor < end; cursor = timelineMonthStart(cursor, 1)) addLine("month", cursor);
-    if (showDays || showWeeks) {
-      for (let day = start; day < end; day++) {
-        const d = timelineDayDate(day);
-        if (showDays && isWeekend(d)) {
-          const shade = document.createElement("div");
-          shade.className = "gantt-weekend";
-          shade.style.left = (day - start) * dayPx + "px";
-          shade.style.width = dayPx + "px";
-          grid.appendChild(shade);
-        }
-        if (d.getUTCDate() === 1) continue;
-        if (showDays) addLine("day", day);
-        else if (d.getUTCDay() === 1) addLine("week", day);
-      }
-    }
-    const todayLine = document.createElement("div");
-    todayLine.className = "gantt-today";
-    todayLine.style.left = x(today) + "px";
-    todayLine.title = "Today · " + TIMELINE_FORMATS.full.format(timelineDayDate(today));
-    const todayTag = document.createElement("span");
-    todayTag.textContent = "Today";
-    todayLine.appendChild(todayTag);
-    grid.appendChild(todayLine);
-    body.appendChild(grid);
-
-    for (const r of rows) body.appendChild(renderTimelineRow(r, x, colors, today));
-    gantt.appendChild(body);
-    host.appendChild(gantt);
-    host.dataset.todayX = String(x(today));
-    host.dataset.width = String(width);
-    updateTimelineStatusButton();
-    if (prev) {
-      host.scrollLeft = prev.ratio * width;
-      host.scrollTop = prev.top;
-    } else if (opts && opts.scrollToToday) {
-      scrollTimelineToToday();
-    }
-  }
-
-  function renderTimelineRow(row, x, colors, today) {
-    const note = row.note;
-    const el = document.createElement("div");
-    el.className = "gantt-row";
-
-    const label = document.createElement("div");
-    label.className = "gantt-label";
-    const title = document.createElement("div");
-    title.className = "gantt-title";
-    title.textContent = note.title || "Untitled";
-    title.title = "Open this note";
-    title.addEventListener("click", () => {
-      state.activeId = note.id;
-      save();
-      openNoteModal();
-    });
-    label.appendChild(title);
-    const sub = document.createElement("div");
-    sub.className = "gantt-sub";
-    sub.textContent = TIMELINE_FORMATS.day.format(timelineDayDate(row.first)) +
-      (row.last !== row.first ? " – " + TIMELINE_FORMATS.day.format(timelineDayDate(row.last)) : "");
-    for (const id of (Array.isArray(note.tagIds) ? note.tagIds : [])) {
-      const tag = getTag(id);
-      if (!tag) continue;
-      const pill = document.createElement("span");
-      pill.className = "card-tag";
-      pill.style.background = tag.color;
-      pill.textContent = tag.name;
-      sub.appendChild(pill);
-    }
-    label.appendChild(sub);
-    el.appendChild(label);
-
-    const status = document.createElement("div");
-    const statusText = noteStatusName(note);
-    status.className = "gantt-status" + (statusText ? "" : " none");
-    const statusSpan = document.createElement("span");
-    statusSpan.textContent = statusText || "—";
-    statusSpan.title = statusText || "No status";
-    status.appendChild(statusSpan);
-    el.appendChild(status);
-
-    const track = document.createElement("div");
-    track.className = "gantt-track";
-    if (row.last > row.first) {
-      const bar = document.createElement("div");
-      bar.className = "gantt-bar" + (row.last < today ? " past" : "");
-      bar.style.left = x(row.first) + "px";
-      bar.style.width = (x(row.last) - x(row.first)) + "px";
-      track.appendChild(bar);
-    }
-
-    // Fields that share a day share one marker, with a diamond per field. The
-    // label text is cut short at the next marker so it never runs over it.
-    const groups = [];
-    for (const step of row.steps) {
-      let g = groups.find((q) => q.day === step.day);
-      if (!g) { g = { day: step.day, steps: [] }; groups.push(g); }
-      g.steps.push(step);
-    }
-    groups.sort((a, b) => a.day - b.day);
-    groups.forEach((g, i) => {
-      const marker = document.createElement("div");
-      marker.className = "gantt-marker" + (g.day < today ? " past" : "");
-      marker.style.left = x(g.day) + "px";
-      marker.title = g.steps.map((s) => {
-        const order = row.steps.indexOf(s) + 1;
-        return `${s.label}: ${TIMELINE_FORMATS.full.format(timelineDayDate(s.day))} (date ${order} of ${row.steps.length})`;
-      }).join("\n");
-      for (const s of g.steps) {
-        const dia = document.createElement("span");
-        dia.className = "gantt-diamond";
-        dia.style.background = colors.get(s.label);
-        marker.appendChild(dia);
-      }
-      const text = document.createElement("span");
-      text.className = "gantt-marker-label";
-      text.textContent = g.steps.map((s) => s.label).join(", ");
-      const next = groups[i + 1];
-      if (next) text.style.maxWidth = Math.max(0, x(next.day) - x(g.day) - 20) + "px";
-      marker.appendChild(text);
-      track.appendChild(marker);
-    });
-    el.appendChild(track);
-    return el;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Timeline calendar
-  //
-  // The same dated notes as the Gantt, laid out on a month grid: every date a
-  // note holds sits on its day in its field's colour. Only the dates themselves
-  // are shown: the run between a note's first and last date is the Gantt's job,
-  // and would crowd the month.
-  // ---------------------------------------------------------------------------
-  let timelineCalendarMonth = null;   // { y, m } of the month on show; null = this month
-  const TIMELINE_CALENDAR_SPAN_KEY = "notepad.timelineCalendarSpan.v1";
-  let timelineCalendarSpan = "month"; // "month" | "year" — how much the calendar shows at once
-  try {
-    if (localStorage.getItem(TIMELINE_CALENDAR_SPAN_KEY) === "year") timelineCalendarSpan = "year";
-  } catch { /* storage unavailable: start on the month */ }
-
   function normalizeTimelineLayout(layout) {
     return layout === "calendar" ? "calendar" : "gantt";
-  }
-
-  function setTimelineLayout(layout) {
-    state.timelineLayout = normalizeTimelineLayout(layout);
-    save();
-    renderTimeline({ scrollToToday: true });
-  }
-
-  function renderTimelineCalendar(rows, colors) {
-    const host = document.getElementById("timeline-calendar");
-    if (!host) return;
-    host.innerHTML = "";
-    const today = todayAtMidnight();
-    if (!timelineCalendarMonth) timelineCalendarMonth = { y: today.getFullYear(), m: today.getMonth() };
-    const { y, m } = timelineCalendarMonth;
-    const todayValue = dateToDueValue(today);
-
-    // What each day shows: the dates that fall on it.
-    // Values are "YYYY-MM-DD", so plain string order is date order.
-    const datesByDay = new Map();
-    const months = new Set();
-    for (const row of rows) {
-      for (const step of row.steps) {
-        if (!datesByDay.has(step.value)) datesByDay.set(step.value, []);
-        datesByDay.get(step.value).push({ row, step });
-        months.add(step.value.slice(0, 7));
-      }
-    }
-    const show = (yy, mm) => {
-      const d = new Date(yy, mm, 1);
-      timelineCalendarMonth = { y: d.getFullYear(), m: d.getMonth() };
-      renderTimeline();
-    };
-    const nav = document.createElement("div");
-    nav.className = "cal-nav";
-    const mkBtn = (label, title, fn) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      b.title = title;
-      b.addEventListener("click", fn);
-      nav.appendChild(b);
-      return b;
-    };
-    // The calendar shows one month in full or the whole year at a glance; the
-    // arrows, Today and the jumps all step by whichever is on show.
-    const yearView = timelineCalendarSpan === "year";
-    const unit = yearView ? "year" : "month";
-    const setSpan = (span) => {
-      timelineCalendarSpan = span;
-      try { localStorage.setItem(TIMELINE_CALENDAR_SPAN_KEY, span); } catch { /* not remembered, still shown */ }
-      renderTimeline();
-    };
-    const spanSwitch = document.createElement("div");
-    spanSwitch.className = "view-switcher inline cal-span-switch";
-    for (const [span, label] of [["month", "Month"], ["year", "Year"]]) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "view-tab" + (span === unit ? " active" : "");
-      b.dataset.span = span;
-      b.textContent = label;
-      b.title = span === "year" ? "Show the whole year" : "Show one month";
-      b.addEventListener("click", () => setSpan(span));
-      spanSwitch.appendChild(b);
-    }
-    nav.appendChild(spanSwitch);
-
-    mkBtn("◀", `Previous ${unit}`, () => (yearView ? show(y - 1, m) : show(y, m - 1)));
-    mkBtn("Today", `Jump to this ${unit}`, () => { timelineCalendarMonth = null; renderTimeline(); });
-    mkBtn("▶", `Next ${unit}`, () => (yearView ? show(y + 1, m) : show(y, m + 1)));
-    const title = document.createElement("span");
-    title.className = "cal-title";
-    title.textContent = yearView
-      ? String(y)
-      : new Date(y, m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-    nav.appendChild(title);
-
-    // Jumps over empty months (or years) to the nearest one that holds a date.
-    const monthKey = dateToDueValue(new Date(y, m, 1)).slice(0, 7);
-    const periodKey = yearView ? monthKey.slice(0, 4) : monthKey;
-    const periods = Array.from(new Set(Array.from(months).map((k) => (yearView ? k.slice(0, 4) : k)))).sort();
-    const earlier = periods.filter((k) => k < periodKey).pop();
-    const later = periods.find((k) => k > periodKey);
-    const jump = (key) => {
-      const [yy, mm] = key.split("-").map(Number);
-      show(yy, yearView ? m : mm - 1);
-    };
-    const prevBtn = mkBtn("⏮ Earlier dates", `Jump to the nearest earlier ${unit} with a date`, () => jump(earlier));
-    prevBtn.disabled = !earlier;
-    const nextBtn = mkBtn("Later dates ⏭", `Jump to the nearest later ${unit} with a date`, () => jump(later));
-    nextBtn.disabled = !later;
-
-    const inPeriod = rows.reduce((a, r) => a + r.steps.filter((s) => s.value.startsWith(periodKey)).length, 0);
-    const summary = document.createElement("span");
-    summary.className = "cal-summary";
-    summary.textContent = inPeriod ? `${inPeriod} date${inPeriod === 1 ? "" : "s"} this ${unit}` : `No dates this ${unit}`;
-    nav.appendChild(summary);
-    host.appendChild(nav);
-
-    if (yearView) {
-      // Twelve small months. A day holding dates is picked out with a dot per
-      // date in its field's colour; clicking it, or a month's name, opens that
-      // month in full.
-      const weekStart = calendarWeekStart();
-      const openMonth = (mm) => {
-        timelineCalendarMonth = { y, m: mm };
-        setSpan("month");
-      };
-      const yearEl = document.createElement("div");
-      yearEl.className = "cal-year";
-      for (let mm = 0; mm < 12; mm++) {
-        const key = dateToDueValue(new Date(y, mm, 1)).slice(0, 7);
-        const box = document.createElement("div");
-        box.className = "cal-mini" + (y === today.getFullYear() && mm === today.getMonth() ? " current" : "");
-        const head = document.createElement("div");
-        head.className = "cal-mini-head";
-        const name = document.createElement("button");
-        name.type = "button";
-        name.className = "cal-mini-title";
-        name.textContent = new Date(y, mm, 1).toLocaleDateString(undefined, { month: "long" });
-        name.title = "Open " + new Date(y, mm, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-        name.addEventListener("click", () => openMonth(mm));
-        head.appendChild(name);
-        const count = rows.reduce((a, r) => a + r.steps.filter((s) => s.value.startsWith(key)).length, 0);
-        if (count) {
-          const badge = document.createElement("span");
-          badge.className = "cal-mini-count";
-          badge.textContent = `${count} date${count === 1 ? "" : "s"}`;
-          head.appendChild(badge);
-        }
-        box.appendChild(head);
-
-        const weekdays = document.createElement("div");
-        weekdays.className = "cal-mini-weekdays";
-        for (let i = 0; i < 7; i++) {
-          const s = document.createElement("span");
-          // 2023-01-01 was a Sunday.
-          s.textContent = new Date(2023, 0, 1 + weekStart + i).toLocaleDateString(undefined, { weekday: "narrow" });
-          weekdays.appendChild(s);
-        }
-        box.appendChild(weekdays);
-
-        const mini = document.createElement("div");
-        mini.className = "cal-mini-grid";
-        const lead = (new Date(y, mm, 1).getDay() - weekStart + 7) % 7;
-        for (let i = 0; i < lead; i++) mini.appendChild(document.createElement("span"));
-        const daysInMonth = new Date(y, mm + 1, 0).getDate();
-        for (let day = 1; day <= daysInMonth; day++) {
-          const date = new Date(y, mm, day);
-          const value = dateToDueValue(date);
-          const entries = datesByDay.get(value) || [];
-          const cell = document.createElement("div");
-          cell.className = "cal-mini-day" + (entries.length ? " has" : "") + (value === todayValue ? " today" : "");
-          const num = document.createElement("span");
-          num.className = "cal-mini-num";
-          num.textContent = day;
-          cell.appendChild(num);
-          const dayName = date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-          if (entries.length) {
-            const dots = document.createElement("span");
-            dots.className = "cal-mini-dots";
-            for (const { step } of entries.slice(0, 4)) {
-              const dot = document.createElement("span");
-              dot.className = "cal-mini-dot";
-              dot.style.background = colors.get(step.label) || "";
-              dots.appendChild(dot);
-            }
-            cell.appendChild(dots);
-            cell.title = dayName + "\n" +
-              entries.map(({ row, step }) => `${row.note.title || "Untitled"} · ${step.label}`).join("\n") +
-              "\nClick to open this month";
-            cell.addEventListener("click", () => openMonth(mm));
-          } else {
-            cell.title = dayName;
-          }
-          mini.appendChild(cell);
-        }
-        box.appendChild(mini);
-        yearEl.appendChild(box);
-      }
-      host.appendChild(yearEl);
-      return;
-    }
-
-    const openNote = (note) => {
-      state.activeId = note.id;
-      save();
-      openNoteModal();
-    };
-
-    const wrap = document.createElement("div");
-    wrap.className = "cal-grid-wrap";
-    const weekStart = calendarWeekStart();
-    const first = new Date(y, m, 1);
-    const lead = (first.getDay() - weekStart + 7) % 7;
-    const daysInMonth = new Date(y, m + 1, 0).getDate();
-    const cellCount = Math.ceil((lead + daysInMonth) / 7) * 7;
-
-    const weekdays = document.createElement("div");
-    weekdays.className = "cal-weekdays";
-    for (let i = 0; i < 7; i++) {
-      const s = document.createElement("span");
-      // 2023-01-01 was a Sunday.
-      s.textContent = new Date(2023, 0, 1 + weekStart + i).toLocaleDateString(undefined, { weekday: "short" });
-      weekdays.appendChild(s);
-    }
-    wrap.appendChild(weekdays);
-
-    const grid = document.createElement("div");
-    grid.className = "cal-grid";
-    for (let i = 0; i < cellCount; i++) {
-      const date = new Date(y, m, 1 - lead + i);
-      const value = dateToDueValue(date);
-      const cell = document.createElement("div");
-      cell.className = "cal-day" +
-        (date.getMonth() !== m ? " other-month" : "") +
-        (value === todayValue ? " today" : "");
-      const num = document.createElement("span");
-      num.className = "cal-day-num";
-      num.textContent = date.getDate();
-      num.title = date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-      cell.appendChild(num);
-
-      for (const { row, step } of datesByDay.get(value) || []) {
-        const noteTitle = row.note.title || "Untitled";
-        const chip = document.createElement("div");
-        chip.className = "cal-task cal-date" + (value < todayValue ? " past" : "");
-        chip.style.borderLeftColor = colors.get(step.label) || "";
-        const status = noteStatusName(row.note);
-        chip.title = `${noteTitle}\n${step.label}: ${num.title}` +
-          ` (date ${row.steps.indexOf(step) + 1} of ${row.steps.length})` +
-          (status ? `\nStatus: ${status}` : "") + "\nClick to open the note";
-        const text = document.createElement("span");
-        text.className = "cal-task-text";
-        const name = document.createElement("b");
-        name.textContent = noteTitle;
-        text.appendChild(name);
-        text.appendChild(document.createTextNode(" · " + step.label));
-        chip.appendChild(text);
-        chip.addEventListener("click", () => openNote(row.note));
-        cell.appendChild(chip);
-      }
-      grid.appendChild(cell);
-    }
-    wrap.appendChild(grid);
-    host.appendChild(wrap);
   }
 
   function renderTasks() {
@@ -25655,15 +24108,12 @@ th{background:#eee;text-align:left;font-weight:600}
   document.querySelectorAll(".view-tab[data-view]").forEach((tab) => {
     tab.addEventListener("click", () => setView(tab.dataset.view));
   });
-  $("#board-add-column").addEventListener("click", addColumn);
   $("#table-add-column").addEventListener("click", addTableColumn);
   $("#table-reset-filters").addEventListener("click", resetAllFilters);
-  $("#board-reset-filters").addEventListener("click", resetAllFilters);
   $("#tasks-reset-filters").addEventListener("click", resetAllFilters);
   $("#list-reset-filters").addEventListener("click", resetAllFilters);
   $("#table-export-excel").addEventListener("click", exportTableToExcel);
   $("#table-export-pptx").addEventListener("click", exportTableToPptx);
-  $("#board-export-pptx").addEventListener("click", exportBoardToPptx);
   document.querySelectorAll(".tasks-layout-btn").forEach((btn) => {
     btn.addEventListener("click", () => setTasksLayout(btn.dataset.layout));
   });
@@ -25672,58 +24122,8 @@ th{background:#eee;text-align:left;font-weight:600}
     save();
     renderTasks();
   });
-  $("#board-color-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openBoardColorPopup(e.currentTarget);
-  });
-  $("#board-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
   $("#table-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
   $("#tasks-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
-  $("#timeline-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
-  $("#timeline-reset-filters").addEventListener("click", resetAllFilters);
-  $("#timeline-today-btn").addEventListener("click", () => {
-    if (normalizeTimelineLayout(state.timelineLayout) === "calendar") {
-      timelineCalendarMonth = null;
-      renderTimeline();
-    } else {
-      scrollTimelineToToday(true);
-    }
-  });
-  document.querySelectorAll(".timeline-layout-btn").forEach((btn) => {
-    btn.addEventListener("click", () => setTimelineLayout(btn.dataset.layout));
-  });
-  $("#timeline-export-excel").addEventListener("click", exportTimelineToExcel);
-  $("#timeline-export-pptx").addEventListener("click", exportTimelineToPptx);
-  $("#timeline-zoom-in").addEventListener("click", () => setTimelineZoom(1.5));
-  $("#timeline-zoom-out").addEventListener("click", () => setTimelineZoom(1 / 1.5));
-  $("#timeline-zoom-fit").addEventListener("click", () => setTimelineZoom(null));
-  $("#timeline-status-filter-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTimelineStatusFilter(e.currentTarget);
-  });
-  // "Fit" is measured against the window, so a resize re-fits the axis.
-  let timelineResizeFrame = 0;
-  window.addEventListener("resize", () => {
-    if (state.view !== "timeline" || timelineResizeFrame) return;
-    timelineResizeFrame = requestAnimationFrame(() => {
-      timelineResizeFrame = 0;
-      renderTimeline({ keepScroll: true });
-    });
-  });
-  $("#timeline-tag-filter-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTagFilterPopup(e.currentTarget, {
-      popupId: "timeline-tag-filter-popup",
-      btnId: "timeline-tag-filter-btn",
-      filterKey: "timelineTagFilter",
-      titleText: "Filter the timeline by tag",
-      onChange: () => renderTimeline(),
-    });
-  });
-  $("#timeline-views-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTimelineViewsPopup(e.currentTarget);
-  });
   $("#tasks-swimlane-select").addEventListener("change", (e) => {
     state.tasksSwimlane = e.target.value || null;
     save();
@@ -25745,22 +24145,6 @@ th{background:#eee;text-align:left;font-weight:600}
     openTasksColorPopup(e.currentTarget);
   });
   $("#tasks-add-column").addEventListener("click", addTaskStage);
-  $("#board-swimlane-select").addEventListener("change", (e) => {
-    const v = e.target.value;
-    state.boardSwimlaneField = v || null;
-    save();
-    renderBoard();
-  });
-  $("#board-tag-filter-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTagFilterPopup(e.currentTarget, {
-      popupId: "board-tag-filter-popup",
-      btnId: "board-tag-filter-btn",
-      filterKey: "boardTagFilter",
-      titleText: "Filter board by tag",
-      onChange: renderBoard,
-    });
-  });
   $("#table-tag-filter-btn").addEventListener("click", (e) => {
     e.stopPropagation();
     openTagFilterPopup(e.currentTarget, {
@@ -26129,10 +24513,8 @@ th{background:#eee;text-align:left;font-weight:600}
   function aiScopeLabel(scope) {
     if (scope === "note") return "the note currently open";
     if (scope === "view") {
-      if (state.view === "board") return "the notes shown as cards on the Board view";
       if (state.view === "table") return "the rows shown in the Table view";
       if (state.view === "tasks") return "the notes behind the Tasks view";
-      if (state.view === "timeline") return "the dated notes shown on the Timeline view";
       return "the notes listed in the notepad's sidebar";
     }
     if (scope === "folder") {
@@ -26165,35 +24547,6 @@ th{background:#eee;text-align:left;font-weight:600}
     return ids.map((id) => id === UNTAGGED_FILTER_TOKEN ? "(untagged)" : ((state.tags.find((t) => t.id === id) || {}).name || "")).filter(Boolean).join(", ");
   }
 
-  // The Board's columns as rendered: one entry per column, or per column within
-  // each swimlane, each with the notes it holds in card order.
-  function viewBoardColumns() {
-    const boardCols = scopedColumns();
-    const firstColId = boardCols[0] ? boardCols[0].id : null;
-    const scopedColIds = new Set(boardCols.map((c) => c.id));
-    const swimlaneCol = getSwimlaneColumn();
-    const lanes = swimlaneCol ? computeSwimlaneValues(swimlaneCol) : [null];
-    const groups = [];
-    for (const laneValue of lanes) {
-      for (const col of boardCols) {
-        const notes = state.notes.filter((n) => {
-          if (isNoteHiddenFromViews(n)) return false;
-          const effectiveCol = scopedColIds.has(n.columnId) ? n.columnId : firstColId;
-          if (effectiveCol !== col.id) return false;
-          if (swimlaneCol) {
-            const v = (n.tableCells && n.tableCells[swimlaneCol.id]) || "";
-            if (v !== laneValue) return false;
-          }
-          if (!matchesTagFilter(n, "boardTagFilter")) return false;
-          if (!matchesFolderFilter(n)) return false;
-          return true;
-        });
-        groups.push({ column: col, lane: swimlaneCol ? { column: swimlaneCol, value: laneValue } : null, notes });
-      }
-    }
-    return groups;
-  }
-
   // The Table's rows as rendered: the same search, filters, tag and folder
   // scope, hidden-note rule and sort.
   function viewTableRows() {
@@ -26205,31 +24558,10 @@ th{background:#eee;text-align:left;font-weight:600}
   }
 
   function viewVisibleNotes() {
-    if (state.view === "board") {
-      const seen = new Set();
-      const notes = [];
-      for (const g of viewBoardColumns()) {
-        for (const n of g.notes) if (!seen.has(n.id)) { seen.add(n.id); notes.push(n); }
-      }
-      return notes;
-    }
     if (state.view === "table") return viewTableRows();
     if (state.view === "tasks") return state.notes.slice();
-    if (state.view === "timeline") return timelineNotes().filter((n) => noteDateEntries(n).length > 0);
     const q = (state.search || "").trim();
     return state.notes.filter((n) => matchesSearch(n, q) && matchesFolderFilter(n));
-  }
-
-  // The Board's scope and settings as short phrases: shown on an exported
-  // deck's cover and told to the AI.
-  function describeBoardSettings() {
-    const settings = [];
-    const tagLabel = viewTagFilterLabel("boardTagFilter");
-    const swimlane = getSwimlaneColumn();
-    if (tagLabel) settings.push(`filtered to tags: ${tagLabel}`);
-    if (swimlane) settings.push(`swimlanes by the “${swimlane.name}” field`);
-    if (state.showHiddenNotes) settings.push("notes marked hidden are being shown");
-    return settings;
   }
 
   // The Table's filters, sort and columns the same way.
@@ -26277,25 +24609,7 @@ th{background:#eee;text-align:left;font-weight:600}
       return c ? c.name : "";
     };
 
-    if (state.view === "board") {
-      const groups = viewBoardColumns();
-      const swimlane = getSwimlaneColumn();
-      push(`The user is looking at the Board view (a kanban board): ${viewFolderLabel()}.`);
-      const settings = describeBoardSettings();
-      if (settings.length) push(`Board settings: ${settings.join("; ")}.`);
-      const total = groups.reduce((a, g) => a + g.notes.length, 0);
-      push(`Columns left to right${swimlane ? ", within each swimlane" : ""} (${total} card${total === 1 ? "" : "s"} in all):`);
-      let lastLane;
-      for (const g of groups) {
-        if (g.lane && g.lane.value !== lastLane) {
-          lastLane = g.lane.value;
-          push(`Swimlane ${g.lane.column.name}: ${g.lane.value || "(none)"}`);
-        }
-        const shown = g.notes.slice(0, AI_VIEW_MAX_ITEMS).map(noteTitle);
-        const more = g.notes.length - shown.length;
-        push(`- ${g.column.name} (${g.notes.length}): ${shown.length ? shown.join("; ") : "empty"}${more > 0 ? `; …and ${more} more` : ""}`);
-      }
-    } else if (state.view === "table") {
+    if (state.view === "table") {
       const rows = viewTableRows();
       const { filters, sort, shownColumns, showStatus, hiddenColumns } = describeTableSettings();
       const view = activeTableView();
@@ -26314,18 +24628,6 @@ th{background:#eee;text-align:left;font-weight:600}
       if (rows.length > AI_VIEW_MAX_ITEMS) push(`…and ${rows.length - AI_VIEW_MAX_ITEMS} more rows.`);
     } else if (state.view === "tasks") {
       push("The user is looking at the Tasks view, which gathers the checkbox tasks from every note.");
-    } else if (state.view === "timeline") {
-      const rows = collectTimelineRows();
-      const tlView = activeTimelineView();
-      push(`The user is looking at the Timeline view, a Gantt chart with one row per note that has a date (Date fields and date columns) and a month/day axis across the top; notes with no date are left out: ${viewFolderLabel()}${tlView ? `, saved view “${tlView.name}”` : ""}.`);
-      const tsort = state.timelineSort;
-      const statusFilter = timelineStatusFilterList().map((id) => (scopedColumns().find((c) => c.id === id) || {}).name || "(none)");
-      if (statusFilter.length) push(`Status filter: ${statusFilter.join(", ")}.`);
-      push(`${rows.length} note${rows.length === 1 ? "" : "s"}, ${tsort ? `sorted by ${tsort.key === "note" ? "title" : "status"} ${tsort.dir === "desc" ? "descending" : "ascending"}` : "earliest-starting first"}; each note's status, then its dates in the order its fields were set:`);
-      rows.slice(0, AI_VIEW_MAX_ITEMS).forEach((r) => {
-        push(`- ${clip(r.note.title || "Untitled", 80)} [${noteStatusName(r.note) || "no status"}]: ${r.steps.map((s) => `${s.label} ${s.value}`).join(" → ")}`);
-      });
-      if (rows.length > AI_VIEW_MAX_ITEMS) push(`…and ${rows.length - AI_VIEW_MAX_ITEMS} more.`);
     } else {
       const active = getActive();
       push(`The user is looking at the notepad view${active ? ` with the note “${noteTitle(active)}” open` : ""}: ${viewFolderLabel()}${q ? `, sidebar search “${q}”` : ""}.`);
@@ -26498,10 +24800,8 @@ th{background:#eee;text-align:left;font-weight:600}
     renderList();
     renderFolderTabs();
     renderEditor();
-    if (state.view === "board") renderBoard();
-    else if (state.view === "table") renderTable();
+    if (state.view === "table") renderTable();
     else if (state.view === "tasks") renderTasks();
-    else if (state.view === "timeline") renderTimeline();
   }
 
   // ---- Chat ------------------------------------------------------------------
@@ -26513,11 +24813,11 @@ th{background:#eee;text-align:left;font-weight:600}
     "cite something. If the notes don't cover what was asked, say so plainly rather than " +
     "guessing — and say whether widening the context (current note → what's on screen → folder → " +
     "all notes) would likely help.\n\n" +
-    "You are also told which view the user has open — the notepad, the kanban Board, the Table " +
-    "or the Tasks view — and, for the Board and Table, what it shows: the columns and the cards " +
-    "in each, or the rows with their visible columns, filters and sort. Use that when a question " +
-    "refers to what they can see (\"this column\", \"the top row\", \"what's filtered in\"). Cards and " +
-    "rows in that summary are titles only; their contents are in the notes section when the " +
+    "You are also told which view the user has open — the notepad, the Table or the " +
+    "Tasks view — and, for the Table, what it shows: the rows with their visible columns, " +
+    "filters and sort. Use that when a question " +
+    "refers to what they can see (\"this column\", \"the top row\", \"what's filtered in\"). Rows " +
+    "in that summary are titles only; their contents are in the notes section when the " +
     "context includes them.\n\n" +
     "Keep answers focused and brief. Lead with the answer, then supporting detail only where it " +
     "changes what the user would do next. Write plain prose; reach for a list only when the " +
