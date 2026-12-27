@@ -77,14 +77,12 @@ connect, exactly as with a folder or server.
 * The sign-in lasts about a day. After that the button reads **⚠ OneDrive: sign
   in** and edits are kept in this browser until you click it and sign in again;
   the next save then goes to OneDrive. Nothing is lost in between.
-* Two browsers editing the same notepad can't silently overwrite each other:
-  OneDrive tracks a version tag on `notepad.json`, and a save that would clobber
-  someone else's asks whether to replace their copy or take it.
+* Edits from two devices are merged note by note. A note changed on both keeps
+  the newer version, with the other beside it as "(other copy)".
 * **Sign out of OneDrive** is in the storage chooser. If OneDrive was the
   active store, the notepad goes back to browser storage with the notes it had
   on screen; the OneDrive copy stays where it is.
-* Attachments open by downloading from OneDrive, so *Show in Explorer* explains
-  there is no local file rather than opening nothing.
+* Attachments open by downloading from OneDrive.
 
 ## If the sign-in fails
 

@@ -133,10 +133,9 @@ then open `http://localhost:8080/index.html`.
   same as the folder backend. Prune it by hand if it matters.
 * **If the server is unreachable**, the storage button turns into a warning and
   edits keep going into this browser's own storage instead, so nothing is lost;
-  they go back to the server as soon as it answers again. It will not merge what
-  changed on the server meanwhile — reload the page to pick that up.
+  reload the page once it answers again, and they are merged with whatever
+  changed on the server meanwhile.
 * **Attachments always download** rather than opening in a browser tab: they are
   files someone uploaded, and rendering them on the notepad's own origin would
   hand any uploader a way to run scripts there.
-* **`kanban.py` and `tools/` are unrelated** to this and aren't needed on the
-  server.
+* **`kanban.py` is unrelated** to this and isn't needed on the server.

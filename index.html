@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Notepad" />
+<meta name="theme-color" content="#181825" />
 <title>Notepad</title>
-<meta name="application-version" content="1.575" />
-<script src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
-<script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<meta name="application-version" content="1.576" />
+<script defer src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
+<script defer src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <style>
   :root {
     --bg: #1e1e2e;
@@ -431,18 +434,6 @@
     overflow: hidden;
     position: relative;
   }
-  /* Drag handle on the sidebar's right edge for widening the note list. */
-  .sidebar-resizer {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 6px;
-    height: 100%;
-    cursor: col-resize;
-    z-index: 5;
-  }
-  .sidebar-resizer:hover, .sidebar-resizer.dragging { background: var(--accent); opacity: 0.5; }
-  body.sidebar-resizing { cursor: col-resize; user-select: none; }
   main { grid-area: main; }
   /* The main menu: one bar at the very top, above the search box and folder
      tabs, holding the view switcher and every button of the view on show.
@@ -3578,7 +3569,6 @@
   /* Hidden by the toolbar toggle: the strip and, for a side-mounted strip,
      its drag handle both go, so the editor takes the whole width. */
   .note-fields.fields-hidden,
-  .note-fields.fields-hidden + .fields-resizer { display: none !important; }
   .fields-toggle-btn {
     background: transparent;
     color: var(--muted);
@@ -3616,19 +3606,6 @@
   }
   .note-pptx-btn:hover { color: var(--text); background: var(--panel-2); }
   /* The note's folder, ahead of the title: 📁 until one is chosen, 📂 after. */
-  .note-folder-icon {
-    background: transparent;
-    color: var(--muted);
-    padding: 2px 6px;
-    font-size: 18px;
-    line-height: 1;
-    border-radius: 4px;
-    flex-shrink: 0;
-  }
-  .note-folder-icon:hover { background: var(--panel-2); }
-  .note-folder-icon.linked { box-shadow: inset 0 0 0 1px var(--accent); }
-  .note-folder-menu { min-width: 240px; }
-  .note-folder-menu .field-menu-heading { max-width: 380px; white-space: normal; word-break: break-all; }
   .note-delete-btn {
     background: transparent;
     color: var(--muted);
@@ -3666,22 +3643,6 @@
   .note-body[data-fields-pos="right"] .note-field { min-width: 0; }
   .note-body[data-fields-pos="left"] .note-field .rich-cell,
   .note-body[data-fields-pos="right"] .note-field .rich-cell { min-width: 0; }
-  /* The drag handle between a side-mounted fields column and the editor. It's
-     only rendered for left/right, where the width is the thing to adjust. */
-  .fields-resizer {
-    display: none;
-    flex: 0 0 6px;
-    cursor: col-resize;
-    background: transparent;
-    position: relative;
-    z-index: 1;
-    margin: 0 -3px;
-  }
-  .fields-resizer:hover, .fields-resizer.dragging { background: var(--accent); opacity: 0.5; }
-  .note-body[data-fields-pos="left"] .fields-resizer,
-  .note-body[data-fields-pos="right"] .fields-resizer { display: block; }
-  .note-body.resizing-fields { cursor: col-resize; user-select: none; }
-  .note-body.resizing-fields .editor { pointer-events: none; }
   .note-body[data-fields-pos="bottom"] .note-fields {
     border-bottom: none;
     border-top: 1px solid var(--border);
@@ -5059,7 +5020,6 @@
   }
   html.mobile .app:not(.note-modal-open) #editor-area { display: none; }
   html.mobile aside { border-right: none; }
-  html.mobile .sidebar-resizer { display: none; }
 
   html.mobile .menubar,
   html.mobile .format-bar {
@@ -5140,7 +5100,6 @@
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
-  html.mobile .note-body .fields-resizer { display: none !important; }
 
   html.mobile .board-column { width: 84vw; min-width: 84vw; }
   html.mobile #timeline-calendar,
@@ -5156,6 +5115,149 @@
   html.mobile .spacing-popup,
   html.mobile .field-menu { max-width: calc(100vw - 16px); }
   html.mobile .save-progress { max-width: calc(100vw - 36px); }
+
+  /* Phone navigation: views along the bottom, + for a new note, and the
+     storage, theme, import and export buttons in a sheet behind ☰. */
+  #menu-btn, #mobile-new-btn { display: none; }
+  #storage-alert {
+    flex: 1 1 100%;
+    padding: 10px 12px;
+    text-align: left;
+    background: var(--panel-2);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  #storage-alert[hidden] { display: none; }
+  .backup-btn.unsaved { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card-move { display: none; }
+  html.mobile { --nav-h: calc(56px + env(safe-area-inset-bottom)); }
+  html.mobile body { touch-action: manipulation; }
+  html.mobile .app {
+    height: calc(100dvh - var(--nav-h));
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  html.mobile #menu-btn { display: inline-block; }
+  html.mobile .menubar .backup-btn { min-width: 44px; min-height: 40px; font-size: 18px; }
+  html.mobile .menubar .view-tools button,
+  html.mobile .menubar .view-tools select,
+  html.mobile .menubar > .ai-toolbar-btn { min-height: 40px; }
+  html.mobile .menubar > .ai-toolbar-btn { order: -1; align-self: center; }
+  html.mobile .menubar > .backup-btn { order: -2; }
+  html.mobile .menubar > .main-views {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    height: var(--nav-h);
+    margin: 0;
+    padding: 4px 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--panel);
+  }
+  html.mobile .menubar > .main-views .view-tab { flex: 1 1 0; min-width: 0; padding: 0 2px; font-size: 13px; }
+  html.mobile .menubar > .main-views .view-tab.active { color: var(--accent); font-weight: 700; }
+  html.mobile #new-note,
+  html.mobile .ai-launch-row,
+  html.mobile .note-item .note-hide-toggle { display: none; }
+  html.mobile #mobile-new-btn {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: calc(var(--nav-h) + 16px);
+    z-index: 25;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--panel-2);
+    font-size: 30px;
+    line-height: 1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  html.mobile .note-list { padding-bottom: 88px; }
+  html.mobile .note-item .copy-btn,
+  html.mobile .note-item .delete-btn { min-width: 44px; min-height: 44px; }
+  html.mobile .board-columns,
+  html.mobile .table-scroll { padding-bottom: 88px; }
+  html.mobile #side-tools {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--nav-h);
+    z-index: 35;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  }
+  html.mobile .app.side-tools-open #side-tools { display: block; }
+  html.mobile #side-tools button { min-height: 44px; font-size: 14px; }
+  html.mobile #side-tools .export-menu { max-height: 55dvh; overflow-y: auto; }
+  html.mobile #side-tools .export-wrap:last-of-type .export-menu { left: auto; min-width: 230px; }
+  html.mobile #side-tools .export-wrap:first-of-type .export-menu { right: auto; min-width: 200px; }
+
+  html.mobile .app.note-modal-open #editor-area,
+  html.mobile body.ai-open .app.note-modal-open #editor-area {
+    top: var(--app-top, 0px);
+    padding-top: env(safe-area-inset-top);
+  }
+  html.mobile .toolbar .mobile-more-btn,
+  html.mobile .toolbar .modal-close-btn { min-width: 44px; min-height: 44px; }
+  html.mobile .toolbar select,
+  html.mobile .toolbar button:not(.mobile-more-btn):not(.modal-close-btn) { min-height: 40px; }
+  /* The formatting bar sits above the keyboard, where thumbs are. */
+  html.mobile #editor-area .format-bar {
+    order: 5;
+    border-bottom: none;
+    border-top: 1px solid var(--border);
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  html.mobile .format-bar button,
+  html.mobile .format-bar select { min-height: 40px; }
+  /* Bold, lists and tasks first; the font menus follow after a swipe. */
+  html.mobile .format-bar > .block-select,
+  html.mobile .format-bar > .font-select,
+  html.mobile .format-bar > .size-select,
+  html.mobile .format-bar > .size-step { order: 1; }
+  html.mobile .storage-chooser .sc-note { font-size: 13px; font-weight: 400; }
+  html.mobile .storage-chooser .sc-title { font-size: 15px; }
+  html.mobile .storage-chooser button { min-height: 44px; }
+  html.mobile .footer { order: 4; padding-top: 4px; padding-bottom: 4px; }
+  /* 16px or more, or iOS zooms the page when one of these takes focus. */
+  html.mobile .editor input,
+  html.mobile .editor textarea,
+  html.mobile .editor select,
+  html.mobile .note-fields input,
+  html.mobile .note-fields select,
+  html.mobile .note-fields textarea,
+  html.mobile .notes-table input,
+  html.mobile .notes-table select,
+  html.mobile .notes-table textarea,
+  html.mobile .ai-composer textarea,
+  html.mobile .ah-input { font-size: 16px; }
+  /* Wide tables scroll sideways inside the note. */
+  html.mobile .editor-wrapper { overflow-x: auto; }
+  html.mobile .editor img { max-width: 100%; }
+  html.mobile .col-layout { flex-wrap: wrap; }
+  html.mobile .col-layout > .col-cell { flex: 1 1 100% !important; }
+  html.mobile .card-move {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    margin-top: 8px;
+    padding: 4px 8px;
+    font-size: 16px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  html.mobile .storage-chooser { max-height: 88dvh; overflow-y: auto; }
 
   /* ---------- AI assistant ----------
      The panel is a fixed dock on the right; the app grid is pushed over by the
@@ -5437,7 +5539,8 @@
 <div class="app">
   <div class="menubar">
     <button id="backup-btn" type="button" class="backup-btn" title="Back up notepad.json to the Backup folder" aria-label="Back up notepad.json">💾</button>
-    <div class="view-switcher inline">
+    <button id="menu-btn" type="button" class="backup-btn" title="Storage, theme, import and export" aria-label="Menu">☰</button>
+    <div class="view-switcher inline main-views">
       <button class="view-tab active" data-view="list">☰ List</button>
       <button class="view-tab" data-view="board">⊞ Board</button>
       <button class="view-tab" data-view="table">▦ Table</button>
@@ -5518,6 +5621,7 @@
     <button type="button" class="ai-open-btn ai-toolbar-btn" title="AI: ask about your notes, auto-organize, extract tasks">✨ AI</button>
   </div>
   <div class="topbar">
+    <button id="storage-alert" type="button" hidden></button>
     <div class="search-wrap">
       <input id="search" class="global-search" type="text" placeholder="Search notes..." />
       <button id="clear-search" type="button" class="clear-search" title="Clear search" aria-label="Clear search" hidden>&times;</button>
@@ -5529,6 +5633,7 @@
     <div class="ai-launch-row">
       <button type="button" class="ai-open-btn" title="Ask Claude about your notes">✨ AI assistant</button>
     </div>
+    <div id="side-tools">
     <div class="storage-bar">
       <button id="storage-btn" title="Where this notepad keeps its data">💻 Browser storage</button>
     </div>
@@ -5590,7 +5695,7 @@
       </div>
       <input type="file" id="import-file" accept=".docx,.msg" hidden />
     </div>
-    <div class="sidebar-resizer" id="sidebar-resizer" title="Drag to resize the note list; double-click to reset"></div>
+    </div>
   </aside>
   <main>
     <div id="editor-area"></div>
@@ -5630,6 +5735,8 @@
 <!-- A div rather than an aside element: the bare `aside` CSS rules, and the
      mobile media query that hides them, target the note sidebar and would
      otherwise fight this dock. -->
+<button id="mobile-new-btn" type="button" aria-label="New note">+</button>
+
 <div id="ai-panel" class="ai-panel" hidden>
   <div class="ai-panel-head">
     <h3>✨ AI assistant</h3>
@@ -5877,7 +5984,7 @@
 
 <script>
 (async () => {
-  const APP_VERSION = "1.575";
+  const APP_VERSION = "1.576";
   const STORAGE_KEY = "notepad.notes.v1";
   const THEME_KEY = "notepad.theme";
   const CUSTOM_THEMES_KEY = "notepad.customThemes.v1";
@@ -5948,7 +6055,6 @@
   const MENU_LAYOUT_KEY = "notepad.menuLayout.v1";
   const HIGHLIGHT_PRESETS_KEY = "notepad.highlightPresets.v1";
   const ATTACHMENT_PREFS_KEY = "notepad.attachmentPrefs.v1";
-  const FOLDER_PATHS_KEY = "notepad.folderPaths.v1";
   const DIVIDER_PREF_KEY = "notepad.dividerStyle.v1";
 
   const THEMES = [
@@ -6042,7 +6148,6 @@
     highlightPresets: [],
     lastHighlight: null,
     attachmentPrefs: {},
-    folderPaths: {},
     dirHandle: null,
     folderName: null,
     needsPermission: false,
@@ -6059,6 +6164,14 @@
     oneDriveReady: false,     // in OneDrive mode *and* the OneDrive copy was read
     oneDriveETag: "",
     oneDriveConnectAfterInit: false,
+    // What the notes looked like when this phone last matched notepad.json, so
+    // edits made here and elsewhere can be merged (see "Keeping in step").
+    base: null,               // { store, notes: [[id, signature]], ids: [] }
+    folderStamp: null,        // date, size and savedAt of the file last read or written
+    folderUnreadable: false,
+    fileName: null,           // a notepad.json opened by hand (phones without folder access)
+    fileDirty: false,         // …with changes not yet saved back to it
+    extraFileKeys: {},        // anything in notepad.json this version doesn't know about
   };
 
   let currentDragNoteId = null;
@@ -6073,6 +6186,7 @@
   const NOTES_FILE_NAME = "notepad.json";
 
   const SERVER_API = "api.php";
+  const NOTES_STAMP_KEY = "notepad.notesStamp.v1";
   const STORAGE_MODE_KEY = "notepad.storageMode.v1";
   const SERVER_KEY_KEY = "notepad.serverKey.v1";
 
@@ -6093,7 +6207,7 @@
     return state.storageMode === "onedrive" ? "OneDrive" : "the server";
   }
   function folderActive() {
-    return !remoteMode() && !!state.dirHandle && !state.needsPermission;
+    return !remoteMode() && !!state.dirHandle && !state.needsPermission && !state.folderUnreadable;
   }
 
   function openHandleDB() {
@@ -6421,7 +6535,11 @@
   const attachmentUrlCache = new Map();
 
   async function attachmentHref(link) {
-    if (link.dataset && link.dataset.nf) return noteFolderFileUrl(link);
+    if (link.dataset && link.dataset.nf) {
+      // Saved from a computer into that note's own folder, which only that
+      // computer can reach. The reference is kept so it still works there.
+      throw new Error(`"${link.dataset.nf}" was saved in a folder on your computer, so it can only be opened there.`);
+    }
     const stored = link.dataset ? link.dataset.file : null;
     if (!stored) return link.getAttribute("href") || "";
     const cached = attachmentUrlCache.get(stored);
@@ -6434,13 +6552,13 @@
     }
     if (remoteMode()) {
       throw new Error(state.storageMode === "onedrive"
-        ? "OneDrive isn't connected right now, so its attachments can't be opened. Click the storage button to sign in again."
+        ? "OneDrive isn't connected right now, so its attachments can't be opened. Tap the storage button to sign in again."
         : "The notepad server isn't answering, so its attachments can't be opened right now.");
     }
     if (!(await getFilesDir(false))) {
       throw new Error(
         state.dirHandle
-          ? "The storage folder isn't connected. Click the folder button in the header to reconnect."
+          ? "The storage folder isn't connected. Tap the storage button to reconnect."
           : "This attachment lives in the storage folder, which isn't connected in this browser."
       );
     }
@@ -6458,763 +6576,6 @@
     const file = await fh.getFile();
     const url = URL.createObjectURL(file);
     attachmentUrlCache.set(stored, url);
-    return url;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Revealing attachments in Windows Explorer
-  //
-  // The File System Access API deliberately hides the real path of the folder the
-  // user picked, so a page can't aim Explorer at a file on its own. What it does
-  // know is the path relative to that folder, so it sends that to the
-  // `notepad-reveal:` protocol registered by tools/install-reveal-handler.cmd,
-  // and the helper works out which root the file actually hangs off before
-  // running `explorer /select,<path>`.
-  //
-  // An absolute path can still be saved per folder (right-click the folder
-  // button) and is tried first, but it is only a hint now. Requiring one was a
-  // mistake: a wrong-but-plausible path silently sent Explorer to the wrong
-  // folder, and there is no way for the page to check one.
-  // ---------------------------------------------------------------------------
-  const REVEAL_SCHEME = "notepad-reveal:";
-
-  // Where index.html itself sits, as a Windows path. The storage folder is
-  // usually alongside it, which makes this a decent prefill for the prompt.
-  function pageDiskDir() {
-    if (location.protocol !== "file:") return "";
-    const p = decodeURIComponent(location.pathname)
-      .replace(/^\/+/, "")
-      .replace(/\/[^/]*$/, "");
-    if (!/^[a-zA-Z]:/.test(p)) return "";
-    return p.replace(/\//g, "\\");
-  }
-
-  function looksLikeWindowsPath(p) {
-    return /^[a-zA-Z]:[\\/]/.test(p) || /^\\\\[^\\]/.test(p);
-  }
-
-  function joinWindowsPath(...parts) {
-    return parts
-      .map((s) => String(s == null ? "" : s).replace(/[\\/]+$/, ""))
-      .filter(Boolean)
-      .join("\\");
-  }
-
-  function guessFolderDiskPath(folderName) {
-    const base = pageDiskDir();
-    if (!base) return "";
-    return folderName ? joinWindowsPath(base, folderName) : base;
-  }
-
-  // The remembered path for the connected folder, or "" if it hasn't been given.
-  function folderDiskPath() {
-    if (!state.folderName) return "";
-    const stored = (state.folderPaths || {})[state.folderName];
-    if (typeof stored !== "string" || !looksLikeWindowsPath(stored)) return "";
-    return stored.replace(/[\\/]+$/, "") || stored;
-  }
-
-  // Learn the storage folder's real path and remember it: through the helper
-  // when the folder is connected, else by asking. Resolves "" if cancelled.
-  async function promptFolderDiskPath() {
-    const folderName = state.folderName;
-    const remember = (value) => {
-      const paths = state.folderPaths || (state.folderPaths = {});
-      paths[folderName] = value;
-      save();
-      return value;
-    };
-    if (state.dirHandle && !state.needsPermission) {
-      const result = await locateFolderPathWithDialog(state.dirHandle);
-      if (result.path) {
-        setStatus(`“${folderName}” is ${result.path}`);
-        return remember(result.path);
-      }
-      if (result.skipped) return "";
-    }
-    return new Promise((resolve) => {
-      askFolderPath(folderName, (value) => resolve(value ? remember(value) : ""));
-    });
-  }
-
-  // How long to wait before deciding the `notepad-reveal:` handler never ran.
-  // Long enough to cover wscript starting and Explorer painting a window on a
-  // busy machine, short enough that the popup still feels like a reply.
-  const REVEAL_HANDLER_TIMEOUT = 2500;
-
-  // Hand the helper the path relative to the storage folder and let it work out
-  // which root that hangs off. A typed-in absolute path is only a hint here: it
-  // is tried first, but being wrong no longer breaks the jump, because the file
-  // is found by where it actually is rather than by where someone said it was.
-  // Every value is percent-encoded so spaces and backslashes arrive unmangled.
-  function revealInExplorer(relPath, shownPath) {
-    const params = [
-      ["root", folderDiskPath()],
-      ["name", state.folderName || ""],
-      ["rel", relPath],
-      ["base", pageDiskDir()],
-    ].map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
-    revealNavigate("find?" + params, shownPath || relPath);
-  }
-
-  // Hand the helper one request — the part after the scheme — and notice if
-  // nothing picked it up.
-  function revealNavigate(request, shownPath) {
-    // Navigating to a scheme nothing has registered is a silent no-op: no
-    // error, no navigation, no event — which is exactly what an attachment
-    // that "does nothing when clicked" looks like. The one thing that reliably
-    // differs when the handler *is* installed is that this page stops being
-    // frontmost, either because Chrome put up its "Open notepad-reveal?"
-    // prompt or because Explorer itself came up. So treat "still focused a
-    // moment later" as the helper being missing and say so, rather than
-    // leaving the click looking broken.
-    let handled = false;
-    const markHandled = () => { handled = true; };
-    window.addEventListener("blur", markHandled);
-    window.addEventListener("pagehide", markHandled);
-    document.addEventListener("visibilitychange", markHandled);
-
-    window.location.href = REVEAL_SCHEME + request;
-
-    setTimeout(() => {
-      window.removeEventListener("blur", markHandled);
-      window.removeEventListener("pagehide", markHandled);
-      document.removeEventListener("visibilitychange", markHandled);
-      if (handled || document.hidden || !document.hasFocus()) return;
-      showAttachmentProblem("Couldn't open Explorer",
-        `<p>Windows didn't open a folder for <code>${escapeHtml(shownPath)}</code>.</p>` +
-        `<p>The one-time helper that lets this notepad talk to Explorer doesn't ` +
-        `look installed. Double-click <code>tools\\install-reveal-handler.cmd</code> ` +
-        `in the notepad folder, then try again — Chrome asks permission before ` +
-        `opening it, so choose “Allow”.</p>` +
-        `<p class="ap-aside">If Explorer did open behind this window, ignore this.</p>`);
-    }, REVEAL_HANDLER_TIMEOUT);
-  }
-
-  // ---------------------------------------------------------------------------
-  // Learning a picked folder's real path
-  //
-  // The folder picker hands back a handle and hides where the folder is. The
-  // page can write into the folder, though: it drops an empty marker file with
-  // a one-off name there and asks the `notepad-reveal:` helper to find a folder
-  // of that name holding that file. The helper writes the full path into the
-  // marker, the page reads it back and deletes the marker. Only the folder the
-  // page wrote into has the marker, so the answer can't be a look-alike. The
-  // helper gives up after about twelve seconds; the page waits a little longer
-  // and then falls back to asking for the path, as it always used to.
-  //
-  // Chrome only launches an external protocol on the strength of a recent
-  // click, and quietly drops the request otherwise — and the click that opened
-  // the folder picker has long expired by the time the folder is picked. So the
-  // launch is made from a button in the dialog, and only made straight away
-  // when the page can see it still holds a live user activation.
-  // ---------------------------------------------------------------------------
-  const LOCATE_MARKER_PREFIX = "notepad-folder-marker-";
-  const LOCATE_POLL_MS = 400;
-  const LOCATE_TIMEOUT_MS = 25000;
-  const LOCATE_HINTS_MAX_CHARS = 1200;   // the whole URL has to fit a Windows command line
-
-  function hasLiveUserActivation() {
-    try { return !!(navigator.userActivation && navigator.userActivation.isActive); } catch { return false; }
-  }
-
-  // Full paths already known, which the helper tries first: the new folder is
-  // often one of them, beside one, or a short way above or below one.
-  function knownFolderPaths() {
-    const seen = new Set();
-    const out = [];
-    const add = (p) => {
-      if (!looksLikeWindowsPath(p) || seen.has(p.toLowerCase())) return;
-      seen.add(p.toLowerCase());
-      out.push(p);
-    };
-    add(folderDiskPath());
-    add(pageDiskDir());
-    for (const n of state.notes) add(noteLocalFolder(n));
-    let total = 0;
-    return out.filter((p) => (total += p.length + 1) <= LOCATE_HINTS_MAX_CHARS);
-  }
-
-  // The helper writes UTF-16 with a byte-order mark; anything else is UTF-8.
-  async function readMarkerText(file) {
-    const buf = new Uint8Array(await file.arrayBuffer());
-    if (!buf.length) return "";
-    const utf16 = buf.length >= 2 && buf[0] === 0xFF && buf[1] === 0xFE;
-    return new TextDecoder(utf16 ? "utf-16le" : "utf-8").decode(utf16 ? buf.subarray(2) : buf).trim();
-  }
-
-  // Drop the marker into the folder and build the helper's request. Resolves
-  // null when the folder can't be written to (no permission, or not a real
-  // directory handle). Nothing is launched yet: see locateFolderPathWithDialog.
-  async function prepareFolderLocate(handle) {
-    if (!handle || typeof handle.getFileHandle !== "function") return null;
-    if (!(await ensureHandlePermission(handle, "readwrite"))) return null;
-    const marker = LOCATE_MARKER_PREFIX + Math.random().toString(36).slice(2, 10);
-    try {
-      const fh = await handle.getFileHandle(marker, { create: true });
-      const w = await fh.createWritable();
-      await w.close();
-    } catch (err) {
-      console.warn("Couldn't write the folder marker:", err);
-      return null;
-    }
-    const params = [
-      ["name", handle.name],
-      ["marker", marker],
-      ["base", pageDiskDir()],
-      ["hints", knownFolderPaths().join("|")],
-    ].map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
-    return {
-      url: REVEAL_SCHEME + "locate?" + params,
-      // The path the helper has written into the marker, "" while it hasn't,
-      // or null once the marker is gone and there is nothing left to wait for.
-      async read() {
-        try {
-          const file = await (await handle.getFileHandle(marker)).getFile();
-          const text = await readMarkerText(file);
-          return looksLikeWindowsPath(text) ? text.replace(/[\\/]+$/, "") : "";
-        } catch (err) {
-          return err && err.name === "NotFoundError" ? null : "";
-        }
-      },
-      async cleanup() {
-        try { await handle.removeEntry(marker); } catch { /* already gone */ }
-      },
-    };
-  }
-
-  // The dialog that gets a folder's path found. It launches the helper from
-  // its own button, because Chrome needs a click right behind an external
-  // protocol launch; when the page still holds a live activation — the menu
-  // item was clicked a moment ago — it launches at once and the button is
-  // there to try again. Resolves { path, skipped, typeInstead }: `skipped`
-  // when the user chose to leave it for later, `typeInstead` when they would
-  // rather paste the path now.
-  function locateFolderPathWithDialog(handle) {
-    return new Promise(async (resolve) => {
-      const prep = await prepareFolderLocate(handle);
-      if (!prep) { resolve({ path: "", skipped: false, typeInstead: false }); return; }
-
-      const existing = document.getElementById("folder-locate-modal");
-      if (existing) existing.remove();
-      const backdrop = document.createElement("div");
-      backdrop.id = "folder-locate-modal";
-      backdrop.className = "modal-backdrop attachment-handler-backdrop";
-      const dialog = document.createElement("div");
-      dialog.className = "attachment-handler-dialog";
-      const name = escapeHtml(handle.name);
-      dialog.innerHTML =
-        `<h3 class="fl-heading"></h3>` +
-        `<p class="fl-why"></p>` +
-        `<p>Chrome will ask whether to open <strong>Notepad reveal in Explorer</strong> — ` +
-        `choose <strong>Allow</strong>. (For a notepad opened straight from its file, Chrome ` +
-        `asks each time; it only offers “Always allow” for pages served from a web address.)</p>` +
-        `<p class="ap-aside">This needs the one-time helper: double-click ` +
-        `<code>tools\\install-reveal-handler.cmd</code> in the notepad folder. Without it ` +
-        `nothing will happen here — type the path instead.</p>` +
-        `<div class="attachment-handler-actions">` +
-          `<button type="button" class="ah-btn fl-go"></button>` +
-          `<button type="button" class="ah-btn fl-type">Type the path instead</button>` +
-        `</div>` +
-        `<button type="button" class="ah-cancel">Skip for now</button>`;
-      backdrop.appendChild(dialog);
-      document.body.appendChild(backdrop);
-
-      const heading = dialog.querySelector(".fl-heading");
-      const why = dialog.querySelector(".fl-why");
-      const go = dialog.querySelector(".fl-go");
-      let launchedAt = 0;
-      const showWaiting = () => {
-        heading.textContent = `Finding where “${handle.name}” is on this computer…`;
-        why.innerHTML = `Windows is working out the folder's full path, so it can be opened in ` +
-          `Explorer later without typing anything. This usually takes a moment.`;
-        go.textContent = "Nothing happened? Try again";
-      };
-      const showReady = () => {
-        heading.textContent = `Where is “${handle.name}” on this computer?`;
-        why.innerHTML = `Windows can work out the folder's full path for you, so it can be opened ` +
-          `in Explorer later without typing anything. Click <strong>Find it</strong>.`;
-        go.textContent = "Find it";
-      };
-      // Must run inside a click handler, or right after one: Chrome drops an
-      // external protocol launch that has no fresh user gesture behind it, and
-      // says so only in the console.
-      const launch = () => {
-        launchedAt = Date.now();
-        showWaiting();
-        window.location.href = prep.url;
-      };
-
-      const ctrl = new AbortController();
-      let outcome = { skipped: false, typeInstead: false };
-      const bail = (o) => { outcome = o; ctrl.abort(); };
-      const onKey = (e) => { if (e.key === "Escape") bail({ skipped: true, typeInstead: false }); };
-      go.addEventListener("click", launch);
-      dialog.querySelector(".fl-type").addEventListener("click", () => bail({ skipped: false, typeInstead: true }));
-      dialog.querySelector(".ah-cancel").addEventListener("click", () => bail({ skipped: true, typeInstead: false }));
-      document.addEventListener("keydown", onKey);
-
-      if (hasLiveUserActivation()) launch(); else showReady();
-
-      // Poll the marker. Before the launch there is no deadline — the dialog is
-      // waiting on the user — and after it the helper gets LOCATE_TIMEOUT_MS,
-      // counted from the latest attempt.
-      let path = "";
-      while (!ctrl.signal.aborted) {
-        await new Promise((r) => setTimeout(r, LOCATE_POLL_MS));
-        if (ctrl.signal.aborted) break;
-        const got = await prep.read();
-        if (got === null) break;
-        if (got) { path = got; break; }
-        if (launchedAt && Date.now() - launchedAt > LOCATE_TIMEOUT_MS) break;
-      }
-      await prep.cleanup();
-      document.removeEventListener("keydown", onKey);
-      backdrop.remove();
-      resolve({ path, ...outcome });
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // A save folder per note
-  //
-  // Each note can have one folder of its own on this computer, and the files
-  // dropped into the note are saved straight into it. Two things are kept:
-  //  - a directory handle (File System Access API), stored in IndexedDB under
-  //    "note:<id>", which is what lets the page write the files. The browser
-  //    hides a handle's real path on purpose.
-  //  - the folder's full Windows path in `localFolder`, which is what lets the
-  //    📁 icon's "Open folder" hand it to Explorer through the `notepad-reveal:`
-  //    helper. It is learnt right after the pick by locateFolderPath(), with
-  //    pasting it as the fallback; without it, saving still works and opening
-  //    looks the path up the first time.
-  // `saveFolderName` is the picked folder's name, shown when no path is known.
-  // A note can instead be told to keep dropped files with the notepad
-  // (`saveFolderMode === "notepad"`), the way every note did before. Each
-  // note's folder is its own: two notes can't share one.
-  // ---------------------------------------------------------------------------
-  const NOTE_HANDLE_PREFIX = "note:";
-  const noteFolderHandleCache = new Map();   // note id → FileSystemDirectoryHandle | null
-
-  function noteLocalFolder(note) {
-    const p = note && note.localFolder;
-    return typeof p === "string" && looksLikeWindowsPath(p) ? p : "";
-  }
-
-  function noteWithLocalFolder(path, exceptId) {
-    const want = String(path || "").replace(/[\\/]+$/, "").toLowerCase();
-    if (!want) return null;
-    return state.notes.find((n) => n.id !== exceptId && noteLocalFolder(n).replace(/[\\/]+$/, "").toLowerCase() === want) || null;
-  }
-
-  // What to call the note's folder in the UI: the path when known, else its name.
-  function noteFolderLabel(note) {
-    return noteLocalFolder(note) || (note && typeof note.saveFolderName === "string" ? note.saveFolderName : "") || "";
-  }
-
-  async function getNoteFolderHandle(note) {
-    if (!note) return null;
-    if (noteFolderHandleCache.has(note.id)) return noteFolderHandleCache.get(note.id);
-    const handle = note.saveFolderName ? await getStoredHandle(NOTE_HANDLE_PREFIX + note.id) : null;
-    noteFolderHandleCache.set(note.id, handle || null);
-    return handle || null;
-  }
-
-  // Ask the browser for access to a handle that came back from IndexedDB. The
-  // first time in a session this needs a user gesture — a drop or a click.
-  async function ensureHandlePermission(handle, mode) {
-    try {
-      if ((await handle.queryPermission({ mode })) === "granted") return true;
-      return (await handle.requestPermission({ mode })) === "granted";
-    } catch (err) {
-      console.warn("Folder permission request failed:", err);
-      return false;
-    }
-  }
-
-  // The note's folder, ready to write into — or null when there is none, it
-  // isn't connected in this browser, or permission was refused.
-  async function noteSaveFolderDir(note, mode = "readwrite") {
-    const handle = await getNoteFolderHandle(note);
-    if (!handle) return null;
-    return (await ensureHandlePermission(handle, mode)) ? handle : null;
-  }
-
-  async function noteUsingSameFolder(handle, exceptId) {
-    for (const n of state.notes) {
-      if (n.id === exceptId || !n.saveFolderName || n.saveFolderName !== handle.name) continue;
-      const other = await getNoteFolderHandle(n);
-      try {
-        if (other && await other.isSameEntry(handle)) return n;
-      } catch { /* can't compare — treat as different */ }
-    }
-    return null;
-  }
-
-  // Let the user pick the note's folder. Resolves to the handle, or null when
-  // the picker was cancelled or the folder already belongs to another note.
-  async function chooseNoteSaveFolder(note) {
-    if (!("showDirectoryPicker" in window)) { askNoteFolderPath(note); return null; }
-    let handle;
-    try {
-      handle = await window.showDirectoryPicker({ mode: "readwrite", id: "note-save-folder" });
-    } catch (err) {
-      if (!err || err.name !== "AbortError") console.error("Folder picker failed:", err);
-      return null;
-    }
-    const other = await noteUsingSameFolder(handle, note.id);
-    if (other) {
-      showAttachmentProblem("That folder belongs to another note",
-        `<p>“${escapeHtml(other.title || "Untitled")}” already saves its files in <code>${escapeHtml(handle.name)}</code>. ` +
-        `Each note needs a folder of its own — pick a different one.</p>`);
-      return null;
-    }
-    try {
-      await storeHandle(handle, NOTE_HANDLE_PREFIX + note.id);
-    } catch (err) {
-      console.error("Couldn't remember the note's folder:", err);
-    }
-    noteFolderHandleCache.set(note.id, handle);
-    note.saveFolderName = handle.name;
-    delete note.saveFolderMode;
-    // A path remembered earlier may describe a different folder now.
-    const path = noteLocalFolder(note);
-    if (path && path.split(/[\\/]/).pop().toLowerCase() !== handle.name.toLowerCase()) delete note.localFolder;
-    note.updated = Date.now();
-    save();
-    syncNoteFolderIcon(note);
-    setStatus(`Files dropped into this note now go to “${handle.name}”`);
-    // Explorer can only be pointed at the folder if its full path is known,
-    // and the browser won't say — so find it now, while the choice is fresh.
-    if (!noteLocalFolder(note)) linkNoteFolderPath(note, { afterPick: true });
-    return handle;
-  }
-
-  // Learn where a note's folder is and remember it on the note, through the
-  // helper when the folder is connected and by asking otherwise. Resolves true
-  // when the path is known afterwards.
-  async function linkNoteFolderPath(note, opts = {}) {
-    const handle = await getNoteFolderHandle(note);
-    if (!handle) { askNoteFolderPath(note, opts); return false; }
-    const result = await locateFolderPathWithDialog(handle);
-    if (result.path) {
-      note.localFolder = result.path;
-      note.updated = Date.now();
-      save();
-      syncNoteFolderIcon(note);
-      setStatus(`“${handle.name}” is ${result.path}`);
-      if (opts.thenOpen) openNoteFolder(note);
-      return true;
-    }
-    if (result.skipped) return false;
-    askNoteFolderPath(note, { ...opts, afterLocate: true });
-    return false;
-  }
-
-  async function unlinkNoteSaveFolder(note) {
-    await clearStoredHandle(NOTE_HANDLE_PREFIX + note.id);
-    noteFolderHandleCache.set(note.id, null);
-    delete note.saveFolderName;
-    delete note.localFolder;
-    delete note.saveFolderMode;
-    note.updated = Date.now();
-    save();
-    syncNoteFolderIcon(note);
-  }
-
-  function forgetNoteFolderHandle(noteId) {
-    noteFolderHandleCache.delete(noteId);
-    clearStoredHandle(NOTE_HANDLE_PREFIX + noteId);
-  }
-
-  function syncNoteFolderIcon(note) {
-    const btn = editorArea.querySelector(".note-folder-icon");
-    if (!btn) return;
-    const label = noteFolderLabel(note);
-    btn.classList.toggle("linked", !!label);
-    btn.textContent = label ? "📂" : "📁";
-    btn.title = label
-      ? `Files dropped into this note are saved in ${label}\nClick to open it, change it, or unlink it`
-      : (note && note.saveFolderMode === "notepad"
-          ? "Files dropped into this note stay with the notepad\nClick to choose a folder for them"
-          : "Choose a folder for the files dropped into this note");
-  }
-
-  function openNoteFolder(note) {
-    const path = noteLocalFolder(note);
-    if (!path) { linkNoteFolderPath(note, { thenOpen: true }); return; }
-    revealNavigate("open?path=" + encodeURIComponent(path), path);
-  }
-
-  // The 📁 icon's menu: set or change the folder, open it in Explorer, give
-  // Explorer its path, or unlink it.
-  function openNoteFolderMenu(anchor, note) {
-    document.querySelectorAll(".note-folder-menu").forEach((m) => m.remove());
-    const picker = "showDirectoryPicker" in window;
-    const label = noteFolderLabel(note);
-    const path = noteLocalFolder(note);
-    const keepsWithNotepad = !label && note.saveFolderMode === "notepad";
-    const menu = document.createElement("div");
-    menu.className = "field-menu note-folder-menu";
-    let html = `<div class="field-menu-heading">${label
-      ? "Dropped files are saved in<br>" + escapeHtml(label)
-      : (keepsWithNotepad ? "Dropped files stay with the notepad" : "No folder yet — dropped files stay with the notepad")}</div>`;
-    if (picker) html += `<button type="button" data-act="choose">📂 ${note.saveFolderName ? "Change" : "Set"} save folder…</button>`;
-    if (label) html += `<button type="button" data-act="open">↗ Open folder in Explorer</button>`;
-    html += `<button type="button" data-act="path">${note.saveFolderName
-      ? "⌖ " + (path ? "Find the folder's path again" : "Find the folder's path for Explorer") + "…"
-      : "✎ " + (path ? "Change" : "Set") + " the folder's path for Explorer…"}</button>`;
-    if (label || keepsWithNotepad) {
-      html += `<div class="field-menu-sep"></div>` +
-        `<button type="button" data-act="unlink">✕ ${label ? "Unlink folder" : "Ask again where dropped files go"}</button>`;
-    }
-    menu.innerHTML = html;
-    document.body.appendChild(menu);
-    const rect = anchor.getBoundingClientRect();
-    menu.style.top = `${rect.bottom + 4}px`;
-    menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8))}px`;
-    menu.style.display = "flex";
-    const close = () => { menu.remove(); document.removeEventListener("mousedown", onDoc); };
-    const onDoc = (e) => { if (!menu.contains(e.target)) close(); };
-    setTimeout(() => document.addEventListener("mousedown", onDoc), 0);
-    menu.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-act]");
-      if (!b) return;
-      const act = b.dataset.act;
-      close();
-      if (act === "choose") chooseNoteSaveFolder(note);
-      else if (act === "open") openNoteFolder(note);
-      else if (act === "path") linkNoteFolderPath(note);
-      else if (act === "unlink") unlinkNoteSaveFolder(note);
-    });
-  }
-
-  // Ask for the folder's full Windows path and remember it on the note, so
-  // "Open folder" can hand it to Explorer. The fallback when the helper could
-  // not find it (opts.afterLocate) or there is no handle to find it with. Save
-  // with an empty box drops the path; Unlink drops the folder altogether.
-  function askNoteFolderPath(note, opts = {}) {
-    const existing = document.getElementById("note-folder-modal");
-    if (existing) existing.remove();
-    const backdrop = document.createElement("div");
-    backdrop.id = "note-folder-modal";
-    backdrop.className = "modal-backdrop attachment-handler-backdrop";
-    const dialog = document.createElement("div");
-    dialog.className = "attachment-handler-dialog";
-    const current = noteLocalFolder(note);
-    const picked = typeof note.saveFolderName === "string" ? note.saveFolderName : "";
-    const hint = guessFolderDiskPath(picked || note.title || "") || "C:\\Users\\you\\Documents\\" + (picked || note.title || "Note");
-    const heading = picked
-      ? `Where is the folder “${escapeHtml(picked)}” on this computer?`
-      : `Which folder goes with “${escapeHtml(note.title || "Untitled")}”?`;
-    const notFound = opts.afterLocate
-      ? `Its location couldn't be worked out automatically (the helper may not be installed, ` +
-        `or the folder is somewhere unusual). `
-      : "";
-    const why = opts.afterPick
-      ? `<p>The folder is set — files dropped into this note will be saved there. ${notFound}To let ` +
-        `<strong>Open folder</strong> show it in Explorer as well, paste its full path below. ` +
-        `You can skip this and do it later from the 📁 icon.</p>`
-      : `<p>${notFound}Paste the folder's full path so it can be opened in Explorer. ` +
-        `If the folder doesn't exist yet, you'll be offered to create it the first time it is opened.</p>`;
-    dialog.innerHTML =
-      `<h3>${heading}</h3>` +
-      why +
-      `<p>In Explorer, hold <strong>Shift</strong> and right-click the folder, choose ` +
-      `<strong>Copy as path</strong>, and paste it here.</p>` +
-      `<input type="text" class="ah-input" spellcheck="false" autocomplete="off" ` +
-      `placeholder="${escapeHtml(hint)}" value="${escapeHtml(current)}" />` +
-      `<p class="ah-error"></p>` +
-      `<p>Opening Explorer needs a one-time helper: double-click ` +
-      `<code>tools\\install-reveal-handler.cmd</code> in the notepad folder. Chrome ` +
-      `asks permission before opening it — choose “Allow”.</p>` +
-      `<div class="attachment-handler-actions">` +
-        `<button type="button" class="ah-btn nf-save">Save</button>` +
-        ((current || picked) && !opts.afterPick ? `<button type="button" class="ah-btn nf-unlink">Unlink folder</button>` : "") +
-      `</div>` +
-      `<button type="button" class="ah-cancel">${opts.afterPick ? "Skip for now" : "Cancel"}</button>`;
-    backdrop.appendChild(dialog);
-    document.body.appendChild(backdrop);
-
-    const input = dialog.querySelector(".ah-input");
-    const error = dialog.querySelector(".ah-error");
-    let settled = false;
-    const finish = (value) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey);
-      backdrop.remove();
-      if (value === undefined) return;
-      if (value) note.localFolder = value;
-      else delete note.localFolder;
-      note.updated = Date.now();
-      save();
-      syncNoteFolderIcon(note);
-      if (value && opts.thenOpen) openNoteFolder(note);
-    };
-    function onKey(e) {
-      if (e.key === "Escape") finish(undefined);
-    }
-    const submit = () => {
-      const value = input.value.trim().replace(/^"+|"+$/g, "").replace(/[\\/]+$/, "");
-      if (!value) { finish(""); return; }
-      if (!looksLikeWindowsPath(value)) {
-        error.textContent = "That doesn't look like a full path — for example C:\\Users\\you\\Documents\\Project.";
-        input.focus();
-        return;
-      }
-      const other = noteWithLocalFolder(value, note.id);
-      if (other) {
-        error.textContent = `“${other.title || "Untitled"}” is already linked to that folder — each note needs a folder of its own.`;
-        input.focus();
-        return;
-      }
-      finish(value);
-    };
-
-    dialog.querySelector(".nf-save").addEventListener("click", submit);
-    const unlink = dialog.querySelector(".nf-unlink");
-    if (unlink) unlink.addEventListener("click", () => { finish(undefined); unlinkNoteSaveFolder(note); });
-    dialog.querySelector(".ah-cancel").addEventListener("click", () => finish(undefined));
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) finish(undefined); });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); submit(); }
-    });
-    document.addEventListener("keydown", onKey);
-    input.focus();
-    input.select();
-  }
-
-  // Dropped into a note with no folder yet: ask where its files should go.
-  // Resolves "choose", "notepad", or undefined when cancelled.
-  function askNoteSaveFolderChoice(note) {
-    return new Promise((resolve) => {
-      const existing = document.getElementById("note-save-folder-modal");
-      if (existing) existing.remove();
-      const backdrop = document.createElement("div");
-      backdrop.id = "note-save-folder-modal";
-      backdrop.className = "modal-backdrop attachment-handler-backdrop";
-      const dialog = document.createElement("div");
-      dialog.className = "attachment-handler-dialog";
-      dialog.innerHTML =
-        `<h3>Where should files dropped into “${escapeHtml(note.title || "Untitled")}” be saved?</h3>` +
-        `<p>Each note can have a folder of its own on this computer. Files dropped into the note are ` +
-        `saved there, and double-clicking one later opens that folder. This can be changed any time ` +
-        `from the 📁 icon next to the title.</p>` +
-        `<div class="attachment-handler-actions">` +
-          `<button type="button" class="ah-btn sf-choose">Choose a folder…</button>` +
-          `<button type="button" class="ah-btn sf-notepad">Keep them with the notepad</button>` +
-        `</div>` +
-        `<button type="button" class="ah-cancel">Cancel</button>`;
-      backdrop.appendChild(dialog);
-      document.body.appendChild(backdrop);
-      let settled = false;
-      const finish = (value) => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey);
-        backdrop.remove();
-        resolve(value);
-      };
-      function onKey(e) { if (e.key === "Escape") finish(undefined); }
-      dialog.querySelector(".sf-choose").addEventListener("click", () => finish("choose"));
-      dialog.querySelector(".sf-notepad").addEventListener("click", () => finish("notepad"));
-      dialog.querySelector(".ah-cancel").addEventListener("click", () => finish(undefined));
-      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) finish(undefined); });
-      document.addEventListener("keydown", onKey);
-      dialog.querySelector(".sf-choose").focus();
-    });
-  }
-
-  // Before files are added to a note: the folder they go to, or null to keep
-  // them with the notepad as before. Asks when the note has no folder and
-  // hasn't been told to keep its files with the notepad. false = cancelled.
-  async function resolveNoteSaveFolder(note) {
-    if (!note) return null;
-    if (note.saveFolderName) {
-      const dir = await noteSaveFolderDir(note);
-      if (dir) return dir;
-      showAttachmentProblem("This note's folder isn't available",
-        `<p>“${escapeHtml(noteFolderLabel(note))}” can't be written to from this browser right now — ` +
-        `it may not be connected here, or permission was refused.</p>` +
-        `<p class="ap-aside">The file is kept with the notepad instead. Use the 📁 icon to choose the folder again.</p>`);
-      return null;
-    }
-    if (note.saveFolderMode === "notepad" || !("showDirectoryPicker" in window)) return null;
-    const choice = await askNoteSaveFolderChoice(note);
-    if (choice === undefined) return false;
-    if (choice === "notepad") {
-      note.saveFolderMode = "notepad";
-      save();
-      syncNoteFolderIcon(note);
-      return null;
-    }
-    return (await chooseNoteSaveFolder(note)) || null;
-  }
-
-  // A name that doesn't clash with what is already in the folder: "x (2).pdf".
-  async function uniqueNameInDir(dir, name) {
-    const safe = safeFileName(name);
-    const dot = safe.lastIndexOf(".");
-    const hasExt = dot > 0 && dot < safe.length - 1;
-    const stem = hasExt ? safe.slice(0, dot) : safe;
-    const ext = hasExt ? safe.slice(dot) : "";
-    for (let i = 1; i < 1000; i++) {
-      const candidate = i === 1 ? safe : `${stem} (${i})${ext}`;
-      try {
-        await dir.getFileHandle(candidate);
-      } catch (err) {
-        if (err && err.name === "NotFoundError") return candidate;
-        throw err;
-      }
-    }
-    return `${stem}-${uid()}${ext}`;
-  }
-
-  // Copy a dropped file into the note's folder, keeping its name. Returns the
-  // name it was saved under, or null once the failure has been reported.
-  async function storeInNoteFolder(dir, note, blob, originalName) {
-    const job = beginProgress(`Saving “${originalName}”`, blob.size);
-    try {
-      const name = await uniqueNameInDir(dir, originalName);
-      const fh = await dir.getFileHandle(name, { create: true });
-      await writeBlobWithProgress(fh, blob, (written, total) => updateProgress(job, written, total));
-      endProgress(job, `Saved to ${noteFolderLabel(note) || dir.name}`, true);
-      return name;
-    } catch (err) {
-      console.error("Write to the note's folder failed:", err);
-      endProgress(job, "Couldn't save file: " + (err && err.message ? err.message : err), false);
-      return null;
-    }
-  }
-
-  // An attachment saved in a note's folder is referenced by its name there
-  // (data-nf) plus the note's id (data-note), so a copy of the note still
-  // finds the file. Read through the handle and hand back an object URL.
-  async function noteFolderFileUrl(link) {
-    const name = link.dataset.nf;
-    const noteId = link.dataset.note || state.activeId;
-    const key = `nf:${noteId}/${name}`;
-    const cached = attachmentUrlCache.get(key);
-    if (cached) return cached;
-    const note = state.notes.find((n) => n.id === noteId) || getActive();
-    const handle = note ? await getNoteFolderHandle(note) : null;
-    if (!handle) {
-      const where = note && noteFolderLabel(note);
-      throw new Error(`"${name}" is in the folder chosen for this note${where ? ` (${where})` : ""}, which isn't connected in this browser. Use the 📁 icon to choose the folder again.`);
-    }
-    if (!(await ensureHandlePermission(handle, "read"))) {
-      throw new Error(`Permission to read the note's folder "${handle.name}" was refused.`);
-    }
-    let file;
-    try {
-      file = await (await handle.getFileHandle(name)).getFile();
-    } catch (err) {
-      if (err && err.name === "NotFoundError") throw new Error(`"${name}" is no longer in the folder "${noteFolderLabel(note) || handle.name}".`);
-      throw err;
-    }
-    const url = URL.createObjectURL(file);
-    attachmentUrlCache.set(key, url);
     return url;
   }
 
@@ -7312,88 +6673,8 @@
     return true;
   }
 
-  function findEmbeddedAttachments() {
-    const out = [];
-    for (const note of state.notes) {
-      if (!note || typeof note.content !== "string") continue;
-      if (note.content.indexOf('href="data:') < 0) continue;
-      const doc = new DOMParser().parseFromString(note.content, "text/html");
-      const links = Array.from(doc.querySelectorAll('a.note-attachment[href^="data:"]'));
-      if (links.length) out.push({ note, doc, links });
-    }
-    return out;
-  }
-
-  // Attachments saved before files/ existed sit inside notepad.json as base64.
-  // They're the dominant cost of every save, so offer to lift them out on connect.
-  async function migrateEmbeddedAttachments({ ask = true } = {}) {
-    const remote = remoteAttachmentOps();
-    const dir = remote ? null : await getFilesDir(true);
-    if (!remote && !dir) return 0;
-    const targets = findEmbeddedAttachments();
-    if (!targets.length) return 0;
-    const count = targets.reduce((n, t) => n + t.links.length, 0);
-    // base64 inflates by ~4/3; the href length is a good enough estimate.
-    const approxBytes = targets.reduce(
-      (n, t) => n + t.links.reduce((m, l) => m + (l.getAttribute("href") || "").length * 0.75, 0), 0);
-    if (ask && !confirm(
-      `${count} attachment${count === 1 ? " is" : "s are"} stored inside notepad.json ` +
-      `(roughly ${formatFileSize(approxBytes)}). That gets rewritten on every save, ` +
-      `which is what makes saving slow.\n\n` +
-      `Move them into ${FILES_DIR_NAME}/ ${remote ? remote.where : "in the storage folder"} now? ` +
-      `The notes keep working exactly as they do today — nothing is deleted.`
-    )) return 0;
-
-    const job = beginProgress(`Moving attachments to ${FILES_DIR_NAME}/`, count, "items");
-    let done = 0;
-    let failed = 0;
-    for (const target of targets) {
-      let changed = false;
-      // Each note's attachments land in that note's own subfolder.
-      const folderName = noteFolderName(target.note);
-      const noteDir = dir ? await dir.getDirectoryHandle(folderName, { create: true }) : null;
-      for (const link of target.links) {
-        try {
-          const blob = dataUrlToBlob(link.getAttribute("href"));
-          if (!blob) throw new Error("unreadable data URL");
-          const fileName = link.getAttribute("download") || "attachment";
-          let relPath;
-          if (noteDir) {
-            const storedName = uniqueAttachmentName(fileName);
-            const fh = await noteDir.getFileHandle(storedName, { create: true });
-            await writeBlobWithProgress(fh, blob);
-            relPath = folderName + "/" + storedName;
-          } else {
-            // The per-file progress bar is suppressed here; the migration has
-            // its own item counter and two bars fighting reads as a glitch.
-            relPath = await remote.upload(blob, fileName, folderName, null);
-            if (!relPath) throw new Error(`upload rejected by ${remote.name}`);
-          }
-          link.setAttribute("href", "#");
-          link.setAttribute("data-file", relPath);
-          link.setAttribute("data-bytes", String(blob.size));
-          changed = true;
-        } catch (err) {
-          console.error("Attachment migration failed:", err);
-          failed++;
-        }
-        updateProgress(job, ++done, count);
-        await yieldToBrowser();
-      }
-      if (changed) target.note.content = target.doc.body.innerHTML;
-    }
-    endProgress(
-      job,
-      failed ? `Moved ${count - failed} of ${count}; ${failed} could not be moved`
-             : `Moved ${count} attachment${count === 1 ? "" : "s"} into ${FILES_DIR_NAME}/`,
-      !failed
-    );
-    await persistWorkspace();
-    return count - failed;
-  }
-
   function serializeFolderState() {
-    return {
+    const data = {
       version: 1,
       savedAt: new Date().toISOString(),
       notes: state.notes,
@@ -7443,10 +6724,16 @@
       view: state.view,
       theme: document.documentElement.getAttribute("data-theme") || "dark",
     };
+    // Written back untouched: a newer desktop version may have added them.
+    for (const [key, value] of Object.entries(state.extraFileKeys)) if (!(key in data)) data[key] = value;
+    return data;
   }
 
   function applyFolderState(data) {
     if (!data || typeof data !== "object") return;
+    state.extraFileKeys = {};
+    const known = serializeFolderState();
+    for (const key of Object.keys(data)) if (!(key in known)) state.extraFileKeys[key] = data[key];
     if (Array.isArray(data.notes)) { state.notes = data.notes; migrateNoteTags(state.notes); }
     if (Array.isArray(data.columns) && data.columns.length) state.columns = data.columns;
     if (Array.isArray(data.tableColumns)) {
@@ -7527,22 +6814,372 @@
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Keeping in step with notepad.json
+  //
+  // A phone page sits in the background for hours while the same notepad.json
+  // is edited elsewhere, and may be closed by the system before a save ends.
+  // So a copy of the workspace is always kept on the phone together with a
+  // "base": a signature of every note as it was when the phone and the file
+  // last agreed. Comparing both sides with the base shows who changed what, and
+  // the changes are merged note by note instead of one side replacing the other.
+  // Nothing about this is written into notepad.json.
+  // ---------------------------------------------------------------------------
+  const LOCAL_COPY_KEY = "workspace";
+  const LEAVING_EDIT_KEY = "notepad.leavingEdit.v1";
+  const MERGED_LISTS = ["columns", "tableColumns", "taskStages", "folders", "tags"];
+  let localCopyRunning = null;
+  let localCopyAgain = false;
+  let welcomeHtml = null;
+
+  function folderStoreKey() {
+    return "folder:" + state.folderName;
+  }
+
+  function noteSignature(note) {
+    const text = JSON.stringify(note);
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = (Math.imul(h, 33) ^ text.charCodeAt(i)) | 0;
+    return text.length + ":" + h;
+  }
+
+  function makeBase(store) {
+    const ids = [];
+    for (const key of MERGED_LISTS) for (const item of state[key] || []) ids.push(key + ":" + item.id);
+    return { store, notes: state.notes.map((n) => [n.id, noteSignature(n)]), ids };
+  }
+
+  function markSynced(base) {
+    state.base = base;
+    saveLocalCopy();
+  }
+
+  // Keep the whole workspace in IndexedDB, which has room for notes with
+  // pictures where localStorage stops at about 5 MB. Resolves true once stored.
+  function saveLocalCopy() {
+    if (localCopyRunning) { localCopyAgain = true; return localCopyRunning; }
+    localCopyRunning = (async () => {
+      let ok = false;
+      do {
+        localCopyAgain = false;
+        if (state.fileName) {
+          const now = makeBase("file");
+          const dirty = !state.base || JSON.stringify(now) !== JSON.stringify(state.base);
+          if (dirty !== state.fileDirty) { state.fileDirty = dirty; updateStorageBtn(); }
+        }
+        try {
+          await storeHandle({
+            stamp: Date.now(),
+            json: JSON.stringify(serializeFolderState()),
+            base: state.base,
+            fileName: state.fileName,
+            fileDirty: state.fileDirty,
+          }, LOCAL_COPY_KEY);
+          ok = true;
+        } catch (err) {
+          ok = false;
+          console.warn("Couldn't keep a copy on this phone:", err);
+        }
+      } while (localCopyAgain);
+      localCopyRunning = null;
+      return ok;
+    })();
+    return localCopyRunning;
+  }
+
+  // Startup: bring back the copy this phone kept.
+  async function restoreLocalCopy() {
+    const copy = await getStoredHandle(LOCAL_COPY_KEY);
+    let data = null;
+    try { data = copy && JSON.parse(copy.json); } catch { /* unusable */ }
+    if (data) restoreWorkspace(copy, data);
+    // The note that was being typed in when the page was closed.
+    try {
+      const left = JSON.parse(localStorage.getItem(LEAVING_EDIT_KEY) || "null");
+      if (left && left.note && left.stamp >= (copy ? copy.stamp : 0)) {
+        const at = state.notes.findIndex((n) => n.id === left.note.id);
+        if (at < 0) state.notes.unshift(left.note);
+        else if ((left.note.updated || 0) >= (state.notes[at].updated || 0)) state.notes[at] = left.note;
+      }
+      localStorage.removeItem(LEAVING_EDIT_KEY);
+    } catch { /* unusable */ }
+  }
+
+  function restoreWorkspace(copy, data) {
+    // localStorage is written at once, so when the page was closed in a hurry
+    // it can be a step ahead of the copy.
+    const quick = state.notes;
+    const quickStamp = Number(localStorage.getItem(NOTES_STAMP_KEY)) || 0;
+    applyFolderState(data);
+    if (quickStamp > copy.stamp && quick.length) state.notes = quick;
+    state.base = copy.base || null;
+    state.fileName = copy.fileName || null;
+    state.fileDirty = !!copy.fileDirty;
+  }
+
+  function hasOnlyWelcomeNote() {
+    return state.notes.length === 0
+      || (state.notes.length === 1 && welcomeHtml !== null && state.notes[0].content === welcomeHtml);
+  }
+
+  // Bring a freshly read notepad.json into the workspace, keeping what was
+  // changed on this phone since the two last agreed. A note changed on both
+  // sides keeps the newer version, with the other beside it as "(other copy)".
+  // Returns true when the result differs from the file and should be written.
+  function mergeFromStore(data) {
+    flushEditorSync();
+    const base = new Map(state.base ? state.base.notes : []);
+    const baseIds = new Set(state.base ? state.base.ids : []);
+    const hadBase = !!state.base;
+    const store = state.base ? state.base.store : null;
+    const local = state.notes;
+    const localLists = {};
+    for (const key of MERGED_LISTS) localLists[key] = state[key] || [];
+    const keep = {
+      activeId: state.activeId, view: state.view, folderFilter: state.folderFilter,
+      theme: document.documentElement.getAttribute("data-theme"),
+    };
+    const activeBefore = local.find((n) => n.id === keep.activeId);
+
+    applyFolderState(data);
+    let changed = false;
+    // The file as it stands is the new point both sides agree on.
+    const fileBase = makeBase(store);
+    const mine = new Map(local.map((n) => [n.id, n]));
+    const merged = [];
+    for (const theirs of state.notes) {
+      const ours = mine.get(theirs.id);
+      const theirSig = noteSignature(theirs);
+      const theyChanged = theirSig !== base.get(theirs.id);
+      if (!ours) {
+        if (hadBase && base.has(theirs.id) && !theyChanged) { changed = true; continue; }   // deleted here
+        merged.push(theirs);
+        continue;
+      }
+      mine.delete(theirs.id);
+      const ourSig = noteSignature(ours);
+      if (ourSig === theirSig) { merged.push(ours); continue; }
+      const weChanged = hadBase ? ourSig !== base.get(ours.id) : (ours.updated || 0) > (theirs.updated || 0);
+      if (!weChanged) { merged.push(theirs); continue; }
+      changed = true;
+      if (!theyChanged || !hadBase) { merged.push(ours); continue; }
+      const oursNewer = (ours.updated || 0) >= (theirs.updated || 0);
+      const winner = oursNewer ? ours : theirs;
+      const other = JSON.parse(JSON.stringify(oursNewer ? theirs : ours));
+      other.id = uid();
+      other.title = (other.title || "Untitled") + " (other copy)";
+      merged.push(winner, other);
+    }
+    // Notes the file doesn't have: written here since, or deleted elsewhere.
+    const added = [];
+    for (const ours of mine.values()) {
+      if (hadBase && base.get(ours.id) === noteSignature(ours)) continue;
+      added.push(ours);
+      changed = true;
+    }
+    state.notes = added.concat(merged);
+    for (const key of MERGED_LISTS) {
+      const there = new Set((state[key] || []).map((item) => item.id));
+      for (const item of localLists[key]) {
+        if (there.has(item.id) || !hadBase || baseIds.has(key + ":" + item.id)) continue;
+        state[key].push(item);
+        changed = true;
+      }
+    }
+
+    state.view = keep.view;
+    if (!keep.folderFilter || state.folders.some((f) => f.id === keep.folderFilter)) state.folderFilter = keep.folderFilter;
+    if (keep.theme && themeExists(keep.theme)) document.documentElement.setAttribute("data-theme", keep.theme);
+    state.activeId = state.notes.some((n) => n.id === keep.activeId) ? keep.activeId : (state.notes[0] ? state.notes[0].id : null);
+    state.base = fileBase;
+    saveLocalCopy();
+    // Leave the open note alone while someone is typing in it; it is only
+    // redrawn when another device's version has taken its place.
+    if (state.uiReady) {
+      const activeNow = getActive();
+      if (state.editorInModal && activeNow === activeBefore) { /* unchanged */ }
+      else if (state.editorInModal && activeNow && activeNow.id === keep.activeId) renderEditor();
+      else if (state.editorInModal) closeNoteModal();
+      else setView(state.view);
+    }
+    return changed;
+  }
+
+  function loadFromStore(data, store) {
+    applyFolderState(data);
+    state.base = makeBase(store);
+    saveLocalCopy();
+    if (state.uiReady) setView(state.view);
+  }
+
+  function storeHasNotes(data) {
+    return !!data && Array.isArray(data.notes) && data.notes.length > 0;
+  }
+
+  // Startup, once the file has been read: merge when this phone's copy came
+  // from the same place, otherwise the file simply wins.
+  function startFromStore(data, store) {
+    if (state.base && state.base.store === store) {
+      if (storeHasNotes(data) && mergeFromStore(data)) state.saveAfterInit = true;
+    } else if (data && Object.keys(data).length) {
+      loadFromStore(data, store);
+    }
+  }
+
+  // Connecting to a place by hand. Returns "write" when the workspace here
+  // should now be written there, "loaded" when it already matches.
+  function adoptStore(data, store, where) {
+    if (!storeHasNotes(data)) return "write";
+    if (state.base && state.base.store === store) return mergeFromStore(data) ? "write" : "loaded";
+    const count = `${data.notes.length} note${data.notes.length === 1 ? "" : "s"}`;
+    if (!hasOnlyWelcomeNote() && !confirm(
+      `${where} already holds ${count}. Load them?\n\nOK — load them here.\nCancel — other options.`
+    ) && confirm(
+      `Replace those ${count} with the ${state.notes.length} on this phone?\n\n` +
+      `OK — replace them. This can't be undone.\nCancel — keep them, and load them here.`
+    )) return "write";
+    loadFromStore(data, store);
+    return "loaded";
+  }
+
   async function readFromFolder() {
     if (!state.dirHandle) return null;
+    state.folderUnreadable = false;
     try {
-      const fh = await state.dirHandle.getFileHandle(NOTES_FILE_NAME);
-      const file = await fh.getFile();
-      const text = await file.text();
-      return JSON.parse(text);
+      const file = await (await state.dirHandle.getFileHandle(NOTES_FILE_NAME)).getFile();
+      const data = JSON.parse(await file.text());
+      state.folderStamp = { modified: file.lastModified, size: file.size, savedAt: data.savedAt };
+      return data;
     } catch (err) {
+      state.folderStamp = null;
       if (err && err.name === "NotFoundError") return null;
+      // Never treated as "no notes yet": that would overwrite a file that is
+      // only half synced or briefly out of reach.
       console.error("Folder read failed:", err);
+      state.folderUnreadable = true;
       return null;
     }
   }
 
+  // The contents of notepad.json if something else has saved it since this page
+  // last read or wrote it, else null. Throws if it can't be read right now.
+  async function folderChangedOutside() {
+    if (!state.folderStamp) return null;
+    let file;
+    try {
+      file = await (await state.dirHandle.getFileHandle(NOTES_FILE_NAME)).getFile();
+    } catch (err) {
+      if (err && err.name === "NotFoundError") return null;
+      throw err;
+    }
+    if (file.lastModified === state.folderStamp.modified && file.size === state.folderStamp.size) return null;
+    let data;
+    try { data = JSON.parse(await file.text()); } catch {
+      throw new Error("notepad.json is being changed by something else. Your edits are kept on this phone and will be saved next time.");
+    }
+    const same = data.savedAt === state.folderStamp.savedAt;
+    state.folderStamp = { modified: file.lastModified, size: file.size, savedAt: data.savedAt };
+    return same || !storeHasNotes(data) ? null : data;
+  }
+
+  // Coming back to the page: show what was saved elsewhere in the meantime.
+  async function refreshFromFolder() {
+    if (!folderActive() || folderWriteInProgress) return;
+    try {
+      if ((await state.dirHandle.queryPermission({ mode: "readwrite" })) !== "granted") {
+        state.needsPermission = true;
+        updateStorageBtn();
+        return;
+      }
+      const data = await folderChangedOutside();
+      if (data && mergeFromStore(data)) await writeToFolder();
+    } catch (err) {
+      console.warn("Couldn't check notepad.json for changes:", err);
+    }
+  }
+
+  // ---- Opening and saving notepad.json by hand ---------------------------------
+  // For phones whose browser can't open a folder. The file is read once, edited
+  // as this phone's copy, and handed back through the share sheet or a download.
+  function clearOpenedFile() {
+    state.fileName = null;
+    state.fileDirty = false;
+  }
+
+  function openNotesFile() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.hidden = true;
+    document.body.appendChild(input);
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0];
+      input.remove();
+      if (!file) return;
+      let data = null;
+      try { data = JSON.parse(await file.text()); } catch { /* reported below */ }
+      if (!data || !Array.isArray(data.notes)) {
+        alert(`“${file.name}” isn't a notepad.json file, so nothing was changed.`);
+        return;
+      }
+      if (!remoteMode() && state.dirHandle || remoteMode()) {
+        if (!confirm("Stop using the current storage and work from this file instead? What is stored there is left alone.")) return;
+        state.dirHandle = null;
+        state.folderName = null;
+        state.needsPermission = false;
+        state.folderUnreadable = false;
+        state.serverReady = false;
+        state.oneDriveReady = false;
+        await clearStoredHandle();
+        state.base = null;
+        welcomeHtml = null;
+        state.notes = [];
+      }
+      rememberStorageMode("browser");
+      const result = adoptStore(data, "file", `“${file.name}”`);
+      if (result === "write") state.base = makeBase("unsaved");
+      state.fileName = NOTES_FILE_NAME;
+      state.fileDirty = result === "write";
+      await save();
+      updateStorageBtn();
+    });
+    input.click();
+  }
+
+  // iPhones offer "Save to Files" on the share sheet, which can replace the
+  // original; elsewhere the file goes to Downloads. Resolves false if cancelled.
+  async function handOverFile(blob, name) {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios && navigator.canShare) {
+      const file = new File([blob], name, { type: "application/json" });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          return true;
+        } catch (err) {
+          if (err && err.name === "AbortError") return false;
+          console.warn("Sharing failed, downloading instead:", err);
+        }
+      }
+    }
+    downloadBlob(blob, name);
+    return true;
+  }
+
+  async function saveNotesToFile() {
+    flushEditorSync();
+    const base = makeBase("file");
+    const blob = new Blob([JSON.stringify(serializeFolderState())], { type: "application/json" });
+    if (!(await handOverFile(blob, NOTES_FILE_NAME))) return;
+    if (state.fileName) {
+      state.fileDirty = false;
+      markSynced(base);
+      updateStorageBtn();
+    }
+  }
+
   async function writeToFolder() {
-    if (!state.dirHandle || state.needsPermission) return false;
+    if (!folderActive()) return false;
     // Coalesce: a save requested mid-write is served by one follow-up write
     // rather than queueing a write per keystroke.
     if (folderWriteInProgress) {
@@ -7557,10 +7194,17 @@
     try {
       // Serializing without indentation roughly halves the bytes written on every
       // save; the file stays valid JSON and nothing reads it by eye.
-      const blob = new Blob([JSON.stringify(serializeFolderState())], { type: "application/json" });
+      const outside = await folderChangedOutside();
+      if (outside) mergeFromStore(outside);
+      const data = serializeFolderState();
+      const base = makeBase(folderStoreKey());
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
       const fh = await state.dirHandle.getFileHandle(NOTES_FILE_NAME, { create: true });
       job = beginProgress("Saving notes", blob.size, "bytes", { silent: true });
       await writeBlobWithProgress(fh, blob, (written, total) => updateProgress(job, written, total));
+      const written = await fh.getFile();
+      state.folderStamp = { modified: written.lastModified, size: written.size, savedAt: data.savedAt };
+      markSynced(base);
       endProgress(job, "Saved", true);
       job = null;
       ok = true;
@@ -7602,9 +7246,10 @@
   }
 
   async function backupNotesFile() {
+    if (state.fileName) { await saveNotesToFile(); return; }
     if (remoteMode() || !state.dirHandle) {
-      alert("Backups are saved in a Backup folder beside notepad.json, so they need folder storage. " +
-        "Choose a storage folder first, then press the backup button again.");
+      flushEditorSync();
+      await handOverFile(new Blob([JSON.stringify(serializeFolderState())], { type: "application/json" }), backupFileName());
       return;
     }
     if (state.needsPermission) {
@@ -7789,6 +7434,7 @@
     let job = null;
     let recover = null;
     try {
+      const base = makeBase("server");
       const blob = new Blob([JSON.stringify(serializeFolderState())], { type: "application/json" });
       const headers = serverHeaders({ "Content-Type": "application/json" });
       if (state.serverRev && !force) headers["X-Notepad-Rev"] = state.serverRev;
@@ -7800,6 +7446,7 @@
         (written, total) => updateProgress(job, written, total)
       );
       state.serverRev = result && result.rev ? result.rev : "";
+      markSynced(base);
       endProgress(job, "Saved to server", true);
       job = null;
       ok = true;
@@ -7815,8 +7462,7 @@
     // Recovery runs only once the write is no longer marked in progress —
     // retrying from inside the catch would land in the coalescing branch above
     // and end up asking about the same conflict over and over.
-    if (recover === "force") ok = await writeToServer({ force: true });
-    else if (recover === "reload") ok = await reloadFromServer();
+    if (recover === "merge" && await reloadFromServer()) ok = await writeToServer();
     if (serverWritePending) {
       serverWritePending = false;
       const resolve = serverWritePendingResolve;
@@ -7829,23 +7475,18 @@
     return ok;
   }
 
-  // Decides what a failed save should do next: "force" to overwrite the server,
-  // "reload" to take the server's copy, or null when there's nothing to retry.
+  // Decides what a failed save should do next: "merge" to bring in the changes
+  // saved from another device and try again, or null when there is nothing to retry.
   function handleServerWriteError(err) {
     console.error("Server write failed:", err);
     if (err && err.status === 409) {
-      return confirm(
-        "This notepad was saved on the server by someone else (or another tab) " +
-        "since this page loaded it.\n\n" +
-        "OK — replace the server copy with what's in this browser.\n" +
-        "Cancel — keep the server copy and discard the changes made here."
-      ) ? "force" : "reload";
+      return "merge";   // saved from another device since this page loaded it
     }
     if (err && err.status === 401) {
       state.serverReady = false;
       stashNotesLocally();
       updateStorageBtn();
-      alert("The server no longer accepts this access key. Click the storage button to enter it again.");
+      alert("The server no longer accepts this access key. Tap the storage button to enter it again.");
       return null;
     }
     // Anything else (server down, disk full, PHP limit) leaves server mode on
@@ -7862,20 +7503,15 @@
   // supposed to have it. Put it there now so the work survives a refresh; it
   // may not fit, and that's still better than losing it silently.
   function stashNotesLocally() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
-    } catch (err) {
-      console.warn("Server failed and the notes don't fit in localStorage either:", err);
-    }
+    saveLocalCopy();
   }
 
   async function reloadFromServer() {
     try {
       const payload = await readFromServer();
       state.serverRev = payload.rev;
-      if (payload.data && Object.keys(payload.data).length) applyFolderState(payload.data);
+      if (Array.isArray(payload.data.notes) && payload.data.notes.length) mergeFromStore(payload.data);
       attachmentUrlCache.clear();
-      render();
       return true;
     } catch (err) {
       console.error("Server read failed:", err);
@@ -8385,6 +8021,7 @@
     let job = null;
     let recover = null;
     try {
+      const base = makeBase("onedrive");
       const blob = new Blob([JSON.stringify(serializeFolderState())], { type: "application/json" });
       job = beginProgress("Saving notes to OneDrive", blob.size, "bytes", { silent: true });
       const item = await oneDriveUpload(NOTES_FILE_NAME, blob, {
@@ -8393,6 +8030,7 @@
         onProgress: (written, total) => updateProgress(job, written, total),
       });
       state.oneDriveETag = item && item.eTag ? item.eTag : "";
+      markSynced(base);
       endProgress(job, "Saved to OneDrive", true);
       job = null;
       ok = true;
@@ -8405,8 +8043,7 @@
     } finally {
       oneDriveWriteInProgress = false;
     }
-    if (recover === "force") ok = await writeToOneDrive({ force: true });
-    else if (recover === "reload") ok = await reloadFromOneDrive();
+    if (recover === "merge" && await reloadFromOneDrive()) ok = await writeToOneDrive();
     if (oneDriveWritePending) {
       oneDriveWritePending = false;
       const resolve = oneDriveWritePendingResolve;
@@ -8419,23 +8056,18 @@
     return ok;
   }
 
-  // Decides what a failed save should do next: "force" to overwrite the OneDrive
-  // copy, "reload" to take it, or null when there's nothing to retry.
+  // Decides what a failed save should do next: "merge" to bring in the changes
+  // saved from another device and try again, or null when there is nothing to retry.
   function handleOneDriveWriteError(err) {
     console.error("OneDrive write failed:", err);
     if (err && err.status === 412) {
-      return confirm(
-        "This notepad was saved to OneDrive from somewhere else (another browser, " +
-        "or another tab) since this page loaded it.\n\n" +
-        "OK — replace the OneDrive copy with what's in this browser.\n" +
-        "Cancel — keep the OneDrive copy and discard the changes made here."
-      ) ? "force" : "reload";
+      return "merge";   // saved from another device since this page loaded it
     }
     state.oneDriveReady = false;
     stashNotesLocally();
     updateStorageBtn();
     if (err && (err.signedOut || err.status === 401)) {
-      alert("Your OneDrive sign-in has expired. Click the storage button to sign in again; " +
+      alert("Your OneDrive sign-in has expired. Tap the storage button to sign in again; " +
             "until then changes are kept in this browser.");
       return null;
     }
@@ -8447,9 +8079,8 @@
     try {
       const payload = await readFromOneDrive();
       state.oneDriveETag = payload.etag;
-      if (payload.data && Object.keys(payload.data).length) applyFolderState(payload.data);
+      if (Array.isArray(payload.data.notes) && payload.data.notes.length) mergeFromStore(payload.data);
       attachmentUrlCache.clear();
-      render();
       return true;
     } catch (err) {
       console.error("OneDrive read failed:", err);
@@ -8548,25 +8179,13 @@
       alert("Couldn't read the notepad from OneDrive: " + (err && err.message ? err.message : err));
       return false;
     }
-    const cloudNotes = Array.isArray(payload.data.notes) ? payload.data.notes.length : 0;
     rememberStorageMode("onedrive");
     state.serverReady = false;
     state.oneDriveReady = true;
     state.oneDriveETag = payload.etag;
     attachmentUrlCache.clear();
-    if (cloudNotes && confirm(
-      `Your OneDrive already holds ${cloudNotes} note${cloudNotes === 1 ? "" : "s"}. Load them? ` +
-      `(Where this workspace is stored now — this browser, a folder, or a server — is left ` +
-      `untouched, so it stays as a backup.) ` +
-      `Cancel to replace the OneDrive copy with the workspace open here.`
-    )) {
-      applyFolderState(payload.data);
-      render();
-    } else {
-      await writeToOneDrive();
-    }
+    if (adoptStore(payload.data, "onedrive", "Your OneDrive") === "write") await writeToOneDrive();
     updateStorageBtn();
-    offerAttachmentMigration();
     return true;
   }
 
@@ -8623,7 +8242,7 @@
       const payload = await readFromOneDrive();
       state.oneDriveETag = payload.etag;
       state.oneDriveReady = true;
-      if (payload.data && Object.keys(payload.data).length) applyFolderState(payload.data);
+      startFromStore(payload.data, "onedrive");
     } catch (err) {
       console.error("OneDrive load failed:", err);
     }
@@ -8698,30 +8317,13 @@
       alert("Couldn't read the notepad from the server: " + (err && err.message ? err.message : err));
       return false;
     }
-    const serverNotes = Array.isArray(payload.data.notes) ? payload.data.notes.length : 0;
     rememberStorageMode("server");
     state.serverReady = true;
     state.oneDriveReady = false;
     state.serverRev = payload.rev;
     attachmentUrlCache.clear();
-    if (serverNotes) {
-      const useServer = confirm(
-        `The server already holds ${serverNotes} note${serverNotes === 1 ? "" : "s"}. Load them? ` +
-        `(Where this workspace is stored now — this browser, or a folder — is left ` +
-        `untouched, so it stays as a backup.) ` +
-        `Cancel to replace the server copy with the workspace open here.`
-      );
-      if (useServer) {
-        applyFolderState(payload.data);
-        render();
-      } else {
-        await writeToServer();
-      }
-    } else {
-      await writeToServer();
-    }
+    if (adoptStore(payload.data, "server", "The server") === "write") await writeToServer();
     updateStorageBtn();
-    offerAttachmentMigration();
     warnIfDataDirExposed();
     return true;
   }
@@ -8731,7 +8333,7 @@
   async function useBrowserStorage() {
     if (state.dirHandle && !confirm(
       `Stop saving to the folder "${state.folderName}"? The files already there are left ` +
-      `alone; new changes are kept in this browser only.`
+      `alone; new changes are kept on this phone only.`
     )) return false;
     rememberStorageMode("browser");
     state.serverReady = false;
@@ -8739,6 +8341,8 @@
     state.dirHandle = null;
     state.folderName = null;
     state.needsPermission = false;
+    state.folderUnreadable = false;
+    clearOpenedFile();
     await clearStoredHandle();
     attachmentUrlCache.clear();
     save();
@@ -8752,8 +8356,9 @@
       return state.oneDriveReady ? "OneDrive" : (oneDriveSignedIn() ? "OneDrive (unavailable)" : "OneDrive (not signed in)");
     }
     if (folderActive()) return "folder";
-    if (state.dirHandle) return "folder (needs permission)";
-    return "browser";
+    if (state.dirHandle) return "folder (needs a tap to reconnect)";
+    if (state.fileName) return state.fileDirty ? "this phone (not saved back to notepad.json yet)" : "a copy of notepad.json";
+    return "this phone only";
   }
 
   // The one place all four backends are offered. Reuses the attachment-dialog
@@ -8778,22 +8383,26 @@
     const oneDriveNote = !oneDriveCapable()
       ? `<span class="sc-note">Only when this page is opened through http://localhost or an https:// address — it's currently on ${escapeHtml(location.protocol)}</span>`
       : oneDriveSignedIn()
-        ? `<span class="sc-note">Signed in as ${escapeHtml(oneDriveAccountLabel())}. Saves to that OneDrive's Apps folder, reachable from any computer you sign in on.</span>`
-        : `<span class="sc-note">Saves to your Microsoft OneDrive, reachable from any computer you sign in on. Needs a one-off app registration — see ONEDRIVE-SETUP.md.</span>`;
+        ? `<span class="sc-note">Signed in as ${escapeHtml(oneDriveAccountLabel())}. Saves to that OneDrive's Apps folder.</span>`
+        : `<span class="sc-note">Saves to your Microsoft OneDrive, reachable from any device you sign in on. Needs a one-off app registration — see ONEDRIVE-SETUP.md.</span>`;
 
     dialog.innerHTML =
-      `<h3>Where should this notepad keep its data?</h3>` +
+      `<h3>Where is your notepad.json?</h3>` +
       `<p>Currently saving to: <strong>${escapeHtml(current)}</strong>.</p>` +
       `<div class="sc-options">` +
-        `<button type="button" class="sc-option" data-choice="browser">` +
-          `<span class="sc-title">💻 This browser</span>` +
-          `<span class="sc-note">Kept in this browser's storage on this computer. No setup, but limited to a few MB and invisible to other browsers.</span>` +
-        `</button>` +
         `<button type="button" class="sc-option" data-choice="folder"${folderSupported ? "" : " disabled"}>` +
-          `<span class="sc-title">📁 A folder on this computer</span>` +
+          `<span class="sc-title">📁 A folder on this phone</span>` +
           `<span class="sc-note">${folderSupported
-            ? "Writes notepad.json and a files/ folder you can back up or sync yourself. Best for running index.html straight from disk."
-            : "Needs Chrome or Edge — this browser has no folder access."}</span>` +
+            ? "Reads and writes notepad.json and its files/ folder directly. Pick the folder your sync app keeps on this phone."
+            : "Needs Chrome on Android — this browser can't open folders."}</span>` +
+        `</button>` +
+        `<button type="button" class="sc-option" data-choice="open">` +
+          `<span class="sc-title">📄 Open a notepad.json file</span>` +
+          `<span class="sc-note">Works on every phone. Edits stay here until you save the file back.</span>` +
+        `</button>` +
+        `<button type="button" class="sc-option" data-choice="savefile">` +
+          `<span class="sc-title">💾 Save notepad.json</span>` +
+          `<span class="sc-note">Hands you the current file to keep or replace the original with.</span>` +
         `</button>` +
         `<button type="button" class="sc-option" data-choice="server"${serverCapable() ? "" : " disabled"}>` +
           `<span class="sc-title">☁ This web server</span>` +
@@ -8802,6 +8411,10 @@
         `<button type="button" class="sc-option" data-choice="onedrive"${oneDriveCapable() ? "" : " disabled"}>` +
           `<span class="sc-title">☁ OneDrive</span>` +
           oneDriveNote +
+        `</button>` +
+        `<button type="button" class="sc-option" data-choice="browser">` +
+          `<span class="sc-title">📱 This phone only</span>` +
+          `<span class="sc-note">Kept in this browser. Nothing is shared with your other devices.</span>` +
         `</button>` +
       `</div>` +
       `<div class="sc-key" hidden>` +
@@ -8855,6 +8468,8 @@
           if (await useBrowserStorage()) close();
           return;
         }
+        if (choice === "open") { close(); openNotesFile(); return; }
+        if (choice === "savefile") { close(); await saveNotesToFile(); return; }
         if (choice === "folder") {
           close();
           rememberStorageMode("folder");
@@ -8927,7 +8542,7 @@
       const payload = await readFromServer();
       state.serverRev = payload.rev;
       state.serverReady = true;
-      if (payload.data && Object.keys(payload.data).length) applyFolderState(payload.data);
+      startFromStore(payload.data, "server");
       // After the first paint: a misconfigured server is worth saying out loud,
       // but not worth delaying the notes appearing.
       setTimeout(warnIfDataDirExposed, 1200);
@@ -8937,6 +8552,22 @@
   }
 
   function updateStorageBtn() {
+    paintStorageBtn();
+    // The storage button sits in the menu sheet, so anything that needs a tap
+    // is repeated at the top of the screen.
+    const btn = document.getElementById("storage-btn");
+    const alertBtn = document.getElementById("storage-alert");
+    const waiting = btn.classList.contains("needs-perm");
+    alertBtn.hidden = !waiting;
+    alertBtn.textContent = waiting ? btn.textContent + " — tap to fix" : "";
+    const unsaved = !!state.fileName && state.fileDirty;
+    const saveBtn = document.getElementById("backup-btn");
+    saveBtn.classList.toggle("unsaved", unsaved);
+    saveBtn.title = state.fileName ? "Save notepad.json" : "Back up notepad.json";
+    saveBtn.setAttribute("aria-label", saveBtn.title);
+  }
+
+  function paintStorageBtn() {
     const btn = document.getElementById("storage-btn");
     if (!btn) return;
     btn.classList.remove("connected", "needs-perm");
@@ -8967,11 +8598,23 @@
       }
       return;
     }
+    if (!state.dirHandle && state.fileName) {
+      btn.textContent = `📄 ${state.fileName}` + (state.fileDirty ? " — changes not saved back" : "");
+      btn.classList.add("connected");
+      btn.title = "Editing a copy of this file. Use Save notepad.json to write it back.";
+      return;
+    }
+    if (state.folderUnreadable) {
+      btn.textContent = "⚠ Can't read notepad.json";
+      btn.classList.add("needs-perm");
+      btn.title = "The file couldn't be read, so nothing is being written to it";
+      return;
+    }
     if (!state.dirHandle) {
-      btn.textContent = "💻 Browser storage";
+      btn.textContent = "📱 This phone only";
       btn.title = state.serverAvailable
-        ? "Saving in this browser. A notepad server is available here — click to use it, or a folder on your computer"
-        : "Click to store data in a folder on your computer";
+        ? "Saving in this browser. A notepad server is available here — tap to use it"
+        : "Tap to open your notepad.json";
       return;
     }
     if (state.needsPermission) {
@@ -8983,7 +8626,7 @@
     btn.textContent = "📁 " + state.folderName;
     btn.classList.add("connected");
     btn.title = "Saving to folder: " + state.folderName +
-                " (click to change · right-click to set its path for Explorer)";
+                " (tap to change)";
   }
 
   async function initFolderStorage() {
@@ -9001,29 +8644,16 @@
       // the remote copy is authoritative, so stale folder data mustn't overwrite it.
       if (!remoteMode()) {
         const data = await readFromFolder();
-        if (data) applyFolderState(data);
-        offerAttachmentMigration();
+        if (data) startFromStore(data, folderStoreKey());
       }
     } else {
       state.needsPermission = true;
     }
   }
 
-  // Ask after the first paint so startup isn't blocked by a modal.
-  function offerAttachmentMigration() {
-    setTimeout(async () => {
-      try {
-        const moved = await migrateEmbeddedAttachments();
-        if (moved) render();
-      } catch (err) {
-        console.error("Attachment migration failed:", err);
-      }
-    }, 800);
-  }
-
   async function pickFolder() {
     if (!("showDirectoryPicker" in window)) {
-      alert("Folder storage needs a Chromium browser (Chrome or Edge). Also make sure you're serving index.html over http://localhost rather than opening it via file:// — some browsers block folder access on file:// URLs.");
+      alert("This browser can't open folders. On Android use Chrome; on an iPhone use OneDrive, or open and save notepad.json from the storage menu.");
       return;
     }
     let handle;
@@ -9043,22 +8673,14 @@
     state.folderName = handle.name;
     state.needsPermission = false;
     attachmentUrlCache.clear();
+    clearOpenedFile();
     const data = await readFromFolder();
-    if (data && Array.isArray(data.notes) && data.notes.length) {
-      const useFolder = confirm(
-        `"${handle.name}" already has ${data.notes.length} note${data.notes.length === 1 ? "" : "s"}. Load from folder? (Your current browser data will be preserved as a backup in localStorage.) Cancel to overwrite the folder with your current workspace.`
-      );
-      if (useFolder) {
-        applyFolderState(data);
-        render();
-      } else {
-        await writeToFolder();
-      }
-    } else {
+    if (state.folderUnreadable) {
+      alert(`The notepad.json in “${handle.name}” couldn't be read, so nothing was written to it. It may still be syncing — wait a moment and choose the folder again.`);
+    } else if (adoptStore(data || {}, folderStoreKey(), `“${handle.name}”`) === "write") {
       await writeToFolder();
     }
     updateStorageBtn();
-    offerAttachmentMigration();
   }
 
   async function reconnectFolder() {
@@ -9073,18 +8695,15 @@
     state.needsPermission = false;
     attachmentUrlCache.clear();
     const data = await readFromFolder();
-    if (data) {
-      applyFolderState(data);
-      render();
-    }
+    if (state.folderUnreadable) alert("notepad.json couldn't be read. It may still be syncing — wait a moment and try again.");
+    else if (adoptStore(data || {}, folderStoreKey(), `“${state.folderName}”`) === "write") await writeToFolder();
     updateStorageBtn();
-    offerAttachmentMigration();
   }
 
   function handleStorageClick() {
     // The one shortcut worth keeping: a folder that only lost its permission is
     // one click from working again, so don't make that a trip through the menu.
-    if (!remoteMode() && state.dirHandle && state.needsPermission) reconnectFolder();
+    if (!remoteMode() && state.dirHandle && (state.needsPermission || state.folderUnreadable)) reconnectFolder();
     else openStorageChooser();
   }
 
@@ -9281,12 +8900,6 @@
     } catch {
       state.attachmentPrefs = {};
     }
-    try {
-      const stored = JSON.parse(localStorage.getItem(FOLDER_PATHS_KEY) || "null");
-      state.folderPaths = (stored && typeof stored === "object") ? stored : {};
-    } catch {
-      state.folderPaths = {};
-    }
     state.activeId = localStorage.getItem(ACTIVE_KEY);
     const storedView = localStorage.getItem(VIEW_KEY);
     state.view = (storedView === "board" || storedView === "table" || storedView === "tasks" || storedView === "timeline") ? storedView : "list";
@@ -9322,11 +8935,12 @@
     if (!folderConnected && !serverConnected && !oneDriveConnected) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+        localStorage.setItem(NOTES_STAMP_KEY, String(Date.now()));
       } catch (err) {
-        localOk = false;
-        console.warn("Notes exceeded browser localStorage. Connect a storage folder for large images.", err);
+        localOk = false;   // full; the local copy below has room
       }
     }
+    const localCopy = saveLocalCopy();
     try {
     localStorage.setItem(COLUMNS_KEY, JSON.stringify(state.columns));
     localStorage.setItem(TABLE_COLUMNS_KEY, JSON.stringify(state.tableColumns));
@@ -9384,7 +8998,6 @@
     else localStorage.removeItem(MENU_LAYOUT_KEY);
     localStorage.setItem(HIGHLIGHT_PRESETS_KEY, JSON.stringify(state.highlightPresets));
     localStorage.setItem(ATTACHMENT_PREFS_KEY, JSON.stringify(state.attachmentPrefs || {}));
-    localStorage.setItem(FOLDER_PATHS_KEY, JSON.stringify(state.folderPaths || {}));
     if (state.activeId) localStorage.setItem(ACTIVE_KEY, state.activeId);
     } catch (err) {
       // Metadata is tiny; if it fails the notes almost certainly failed too.
@@ -9395,7 +9008,7 @@
     if (serverConnected) return writeToServer();
     if (oneDriveConnected) return writeToOneDrive();
     if (folderConnected) return writeToFolder();
-    return Promise.resolve(localOk);
+    return localCopy.then((stored) => stored || localOk);
   }
 
   function createNote(columnId) {
@@ -9439,7 +9052,6 @@
     const name = (note.title || "").trim();
     if (!confirm(name ? `Delete “${name}”?` : "Delete this note?")) return false;
     state.notes = state.notes.filter((n) => n.id !== id);
-    forgetNoteFolderHandle(id);   // the folder itself and its files are left alone
     if (state.activeId === id) {
       state.activeId = state.notes[0]?.id || null;
     }
@@ -9585,18 +9197,22 @@
   function scheduleSave() {
     clearTimeout(state.saveTimer);
     setStatus("Saving…", "busy");
-    state.saveTimer = setTimeout(async () => {
-      let ok = false;
-      // The status now tracks the write all the way to disk instead of flipping
-      // to "Saved" the moment the write was merely started.
-      try { ok = await save(); } catch (err) { console.error("Save failed:", err); }
-      setStatus(
-        ok ? "Saved" : (remoteMode()
-          ? `Couldn't save to ${remoteName()} — kept in this browser`
-          : "Couldn't save — check the storage folder"),
-        ok ? "saved" : "error"
-      );
-    }, 400);
+    state.saveTimer = setTimeout(runScheduledSave, 400);
+  }
+
+  async function runScheduledSave() {
+    state.saveTimer = null;
+    let ok = false;
+    // The status tracks the write all the way to disk instead of flipping to
+    // "Saved" the moment the write was merely started.
+    try { ok = await save(); } catch (err) { console.error("Save failed:", err); }
+    if (state.saveTimer) return;   // more typing since; its own save will report
+    setStatus(
+      ok ? "Saved" : (remoteMode()
+        ? `Couldn't save to ${remoteName()} — kept on this phone`
+        : "Couldn't save — kept on this phone"),
+      ok ? "saved" : "error"
+    );
   }
 
   function setStatus(text, tone = "") {
@@ -10335,7 +9951,6 @@
     }
     editorArea.innerHTML = `
       <div class="toolbar">
-        <button class="note-folder-icon" title="Choose a folder for the files dropped into this note">📁</button>
         <input class="title-input" type="text" value="" placeholder="Note title" />
         <select class="note-status-select" title="Status"></select>
         <select class="note-folder-select" title="Folder"></select>
@@ -10573,12 +10188,6 @@
       pptxBtn.addEventListener("mousedown", (e) => e.preventDefault());
       pptxBtn.addEventListener("click", () => exportCurrent("pptx"));
     }
-    const folderIcon = editorArea.querySelector(".note-folder-icon");
-    if (folderIcon) {
-      syncNoteFolderIcon(note);
-      folderIcon.addEventListener("mousedown", (e) => e.preventDefault());
-      folderIcon.addEventListener("click", () => openNoteFolderMenu(folderIcon, note));
-    }
     const deleteBtn = editorArea.querySelector(".note-delete-btn");
     if (deleteBtn) {
       deleteBtn.addEventListener("mousedown", (e) => e.preventDefault());
@@ -10786,15 +10395,7 @@
       if (link.classList.contains("note-attachment")) {
         e.preventDefault();
         e.stopPropagation();
-        // A double-click reveals the file in Explorer, and its first click
-        // arrives here — so hold the open back long enough to tell the two
-        // gestures apart, or every reveal would open the file on the way past.
-        if (attachmentClickTimer) clearTimeout(attachmentClickTimer);
-        const targetLink = link;
-        attachmentClickTimer = setTimeout(() => {
-          attachmentClickTimer = null;
-          openAttachment(targetLink);
-        }, 250);
+        openAttachment(link);
         return;
       }
       e.preventDefault();
@@ -10865,17 +10466,6 @@
         openDividerPopup(hr, hr);
         return;
       }
-      const link = e.target.closest("a.note-attachment");
-      if (!link || !editor.contains(link)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      // Drop the pending single-click open: this was a double-click, which
-      // shows the file in Explorer instead of opening it.
-      if (attachmentClickTimer) {
-        clearTimeout(attachmentClickTimer);
-        attachmentClickTimer = null;
-      }
-      revealAttachment(link);
     });
 
     // Right-clicking a form field opens its options menu (background color,
@@ -11053,85 +10643,6 @@
         document.execCommand("insertText", false, text);
       }
       if (richHost) syncEditorState();
-    });
-
-    let dropDepth = 0;
-    // Files (incl. dragged Outlook .msg emails), or an external URL/email link.
-    function isExternalDrag(e) {
-      if (!e.dataTransfer) return false;
-      const types = e.dataTransfer.types;
-      if (!types) return false;
-      for (let i = 0; i < types.length; i++) {
-        const t = types[i];
-        if (t === "Files" || t === "text/uri-list" || t === "text/x-moz-url") return true;
-      }
-      return false;
-    }
-    editor.addEventListener("dragenter", (e) => {
-      if (!isExternalDrag(e)) return;
-      e.preventDefault();
-      dropDepth++;
-      editor.classList.add("drag-over");
-    });
-    editor.addEventListener("dragover", (e) => {
-      if (!isExternalDrag(e)) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "copy";
-    });
-    editor.addEventListener("dragleave", (e) => {
-      if (!isExternalDrag(e)) return;
-      dropDepth--;
-      if (dropDepth <= 0) {
-        dropDepth = 0;
-        editor.classList.remove("drag-over");
-      }
-    });
-    editor.addEventListener("drop", async (e) => {
-      const dt = e.dataTransfer;
-      if (!dt) return;
-      const files = collectDropFiles(dt);
-      // Only treat it as an email/URL link for genuine external link drags, so
-      // internal text moves (which may contain a URL) aren't hijacked.
-      const link = (!files.length && isExternalDrag(e)) ? dropEmailLink(dt) : null;
-      // Nothing we handle (e.g. an internal text move) — let the browser do it.
-      if (!files.length && !link) return;
-      e.preventDefault();
-      dropDepth = 0;
-      editor.classList.remove("drag-over");
-      editor.focus();
-      let range = null;
-      if (typeof document.caretRangeFromPoint === "function") {
-        range = document.caretRangeFromPoint(e.clientX, e.clientY);
-      } else if (typeof document.caretPositionFromPoint === "function") {
-        const pos = document.caretPositionFromPoint(e.clientX, e.clientY);
-        if (pos) {
-          range = document.createRange();
-          range.setStart(pos.offsetNode, pos.offset);
-          range.collapse(true);
-        }
-      }
-      if (range && editor.contains(range.startContainer)) {
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-      if (files.length) {
-        // Settle where the files go once for the whole drop, not per file; the
-        // dialogs that may involve can move focus, so keep the drop point.
-        const dropRange = snapshotEditorRange(editor);
-        const noteDir = await resolveNoteSaveFolder(getActive());
-        if (noteDir === false) return;
-        restoreEditorRange(editor, dropRange);
-        const subject = dropEmailSubject(dt);
-        for (const file of files) {
-          const isEmail = /\.(msg|eml)$/i.test(file.name || "");
-          await insertAttachment(file, Object.assign({ noteDir }, isEmail
-            ? { email: true, label: subject || (file.name || "Email").replace(/\.(msg|eml)$/i, "") }
-            : {}));
-        }
-      } else if (link) {
-        insertEmailLinkUrl(link.url, link.subject);
-      }
     });
 
     editor.addEventListener("keydown", (e) => {
@@ -11437,35 +10948,25 @@
     if (!editor) return;
     const range = snapshotEditorRange(editor);
 
-    // First choice: the note's own folder, when it has one (asked for on the
-    // first drop). Otherwise copy the bytes into files/ next to notepad.json
-    // and store only a reference, which keeps notepad.json small so saves
-    // stay fast no matter how large the attachment is.
-    const note = getActive();
-    const noteDir = opts.noteDir === undefined ? await resolveNoteSaveFolder(note) : opts.noteDir;
-    if (noteDir === false) return;   // the user cancelled
-    let folderName = null;           // the file's name inside the note's folder
+    // Copy the bytes into files/ next to notepad.json and store only a
+    // reference, which keeps notepad.json small so saves stay fast no matter
+    // how large the attachment is.
     let storedName = null;
-    if (noteDir) {
-      folderName = await storeInNoteFolder(noteDir, note, file, file.name);
-      if (!folderName) return;       // the failure has been reported
-    } else if (await attachmentStoreReady(true)) {
+    if (await attachmentStoreReady(true)) {
       // files/<this note's title>/<file>, in the folder or on the server
       storedName = await storeAttachment(file, file.name, noteFolderName(getActive()));
       if (!storedName) return;   // the store already reported the failure
     } else if (file.size > 2 * 1024 * 1024) {
-      // Browser storage only, so this has to be inlined as base64 in the note.
+      // No folder or cloud connected, so this has to be inlined in the note.
       const ok = confirm(
-        `"${file.name}" is ${formatFileSize(file.size)}. With data kept in this browser ` +
-        `it must be embedded in the note, which may exceed browser storage limits ` +
-        `and slow saving down.\n\nUse the storage button in the sidebar to keep data in a ` +
-        `folder or on a web server instead, and files are stored beside the notes.\n\nEmbed it anyway?`
+        `"${file.name}" is ${formatFileSize(file.size)} and will be embedded in the note, ` +
+        `which makes notepad.json larger and slower to save.\n\nEmbed it anyway?`
       );
       if (!ok) return;
     }
 
     let dataUrl = null;
-    if (!storedName && !folderName) {
+    if (!storedName) {
       const job = beginProgress(`Reading “${file.name}”`, file.size);
       try {
         dataUrl = await new Promise((resolve, reject) => {
@@ -11489,11 +10990,9 @@
     const downloadName = escapeHtml(file.name);
     const icon = isEmail ? "📧" : attachmentIcon(file.name);
     const subLabel = isEmail ? "Outlook email — open to view" : formatFileSize(file.size);
-    const ref = folderName
-      ? `href="#" data-nf="${escapeHtml(folderName)}" data-note="${escapeHtml(note.id)}" data-bytes="${file.size}"`
-      : storedName
-        ? `href="#" data-file="${escapeHtml(storedName)}" data-bytes="${file.size}"`
-        : `href="${dataUrl}"`;
+    const ref = storedName
+      ? `href="#" data-file="${escapeHtml(storedName)}" data-bytes="${file.size}"`
+      : `href="${dataUrl}"`;
     const html =
       `<a class="note-attachment${isEmail ? " email-attachment" : ""}" contenteditable="false" ${ref} download="${downloadName}">` +
         `<span class="att-icon">${icon}</span>` +
@@ -11504,80 +11003,6 @@
       `</a>&nbsp;`;
     document.execCommand("insertHTML", false, html);
     syncEditorState();
-  }
-
-  // Insert a clickable email reference that opens a URL (e.g. an Outlook-on-the-
-  // web message link) in a new tab. Used when an email is dragged in as a link
-  // rather than as a .msg file.
-  function insertEmailLinkUrl(url, subject) {
-    const editor = document.querySelector(".editor");
-    if (!editor) return;
-    ensureEditorFocus(editor);
-    const label = escapeHtml(subject || url);
-    const safeUrl = escapeHtml(url);
-    const html =
-      `<a class="email-link" contenteditable="false" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(url)}">` +
-        `<span class="att-icon">📧</span>` +
-        `<span class="att-name">${label}</span>` +
-      `</a>&nbsp;`;
-    document.execCommand("insertHTML", false, html);
-    ensureLinkTargets(editor);
-    syncEditorState();
-  }
-
-  function safeGetData(dt, type) {
-    try { return dt.getData(type) || ""; } catch (e) { return ""; }
-  }
-
-  // Files from a drop, including Outlook emails exposed as virtual .msg files
-  // (which land in dataTransfer.items rather than .files on some browsers).
-  function collectDropFiles(dt) {
-    const out = [];
-    if (dt.files && dt.files.length) {
-      out.push(...Array.from(dt.files));
-    } else if (dt.items) {
-      for (const it of Array.from(dt.items)) {
-        if (it.kind === "file") {
-          const f = it.getAsFile();
-          if (f) out.push(f);
-        }
-      }
-    }
-    return out;
-  }
-
-  function dropEmailSubject(dt) {
-    const plain = safeGetData(dt, "text/plain").replace(/\r/g, "");
-    const line = plain.split("\n").map((s) => s.trim()).find(Boolean) || "";
-    if (/^(?:https?:\/\/|mailto:|outlook:)/i.test(line)) return "";
-    return line;
-  }
-
-  // Extract a URL + subject when an email/link is dragged in without a file.
-  function dropEmailLink(dt) {
-    let url = "";
-    let subject = "";
-    const uriList = safeGetData(dt, "text/uri-list");
-    if (uriList) {
-      url = uriList.split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("#")) || "";
-    }
-    const moz = safeGetData(dt, "text/x-moz-url");
-    if (moz) {
-      const parts = moz.split("\n").map((s) => s.trim());
-      if (!url && parts[0]) url = parts[0];
-      if (parts[1]) subject = parts[1];
-    }
-    const plain = safeGetData(dt, "text/plain").replace(/\r/g, "").trim();
-    if (!url) {
-      const m = plain.match(/(?:https?:\/\/|mailto:|outlook:)\S+/i);
-      if (m) url = m[0];
-    }
-    if (!subject) {
-      const firstLine = plain.split("\n").map((s) => s.trim()).find(Boolean) || "";
-      if (firstLine && firstLine !== url) subject = firstLine;
-    }
-    if (!url) return null;
-    return { url, subject };
   }
 
   async function downloadAttachment(link) {
@@ -11595,77 +11020,6 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-  }
-
-  // Double-clicking an attachment shows it in Explorer rather than opening a
-  // second copy of a file that already lives on disk. Every way this can fail
-  // ends in a popup naming the file and where it was expected: a double-click
-  // that quietly does nothing is the one outcome that leaves no clue at all.
-  async function revealAttachment(link) {
-    const name = link.getAttribute("download") || "attachment";
-    if (link.dataset && link.dataset.nf) {
-      // The file was saved in the note's own folder, so open that folder.
-      const note = state.notes.find((n) => n.id === link.dataset.note) || getActive();
-      if (!note) return;
-      openNoteFolder(note);
-      if (noteLocalFolder(note)) setStatus(`Opening the folder of “${note.title || "Untitled"}”…`);
-      return;
-    }
-    const stored = link.dataset ? link.dataset.file : null;
-    if (!stored) {
-      // Attachments predating files/ are base64 inside notepad.json — there is no
-      // file on disk to point Explorer at.
-      showAttachmentProblem("No file location to open",
-        `<p>“${escapeHtml(name)}” is stored inside the note itself rather than as a ` +
-        `file on disk, so there's no folder for Explorer to open.</p>` +
-        `<p class="ap-aside">Single-click it to open or download a copy.</p>`);
-      return;
-    }
-    const { folders, fileName } = splitStoredPath(stored);
-    const shownPath = [FILES_DIR_NAME, ...folders, fileName].join("\\");
-    if (remoteMode()) {
-      // The file is on the server or in OneDrive, not on this machine, so there
-      // is no folder for Explorer to open — say so rather than doing nothing.
-      const onOneDrive = state.storageMode === "onedrive";
-      showAttachmentProblem(onOneDrive ? "This file lives in OneDrive" : "This file lives on the server",
-        `<p>“${escapeHtml(name)}” is stored ${onOneDrive ? "in OneDrive's app folder" : "on the notepad server"} at:</p>` +
-        `<p><code>${escapeHtml([FILES_DIR_NAME, ...folders, fileName].join("/"))}</code></p>` +
-        `<p class="ap-aside">Single-click it to download a copy to this computer.</p>`);
-      return;
-    }
-    if (!state.folderName) {
-      showAttachmentProblem("File location can't be found",
-        `<p>“${escapeHtml(name)}” lives in the storage folder, which isn't connected ` +
-        `in this browser, so its location on disk isn't known.</p>` +
-        `<p class="ap-aside">Click the folder button in the header to reconnect it.</p>`);
-      return;
-    }
-    // Check against the folder handle when we have one, so a moved or deleted
-    // file gives a real message instead of Explorer opening on nothing.
-    if (state.dirHandle && !state.needsPermission) {
-      let missing = false;
-      try {
-        const target = await resolveStoredFile(stored);
-        if (!target) missing = true;
-        else await target.dir.getFileHandle(target.fileName);
-      } catch (err) {
-        if (err && err.name === "NotFoundError") missing = true;
-        else console.error("Attachment lookup failed:", err);
-      }
-      if (missing) {
-        showAttachmentProblem("File location can't be found",
-          `<p>“${escapeHtml(name)}” is no longer at:</p>` +
-          `<p><code>${escapeHtml(shownPath)}</code></p>` +
-          `<p>in ${escapeHtml(state.folderName)}. It was probably moved, renamed or ` +
-          `deleted outside the notepad.</p>`);
-        return;
-      }
-    }
-    revealInExplorer(
-      joinWindowsPath(FILES_DIR_NAME, ...stored.split("/").filter(Boolean)),
-      shownPath
-    );
-    setStatus(`Showing “${name}” in Explorer…`);
   }
 
   function attachmentExtension(link) {
@@ -12608,7 +11962,7 @@
     const label = ext ? `.${ext}` : "files with no extension";
     dialog.innerHTML =
       `<h3>How should ${escapeHtml(label)} attachments open?</h3>` +
-      `<p>Browsers can't launch native apps directly. Choose how clicking one of these should behave — double-clicking always shows the file in Explorer instead:</p>` +
+      `<p>Browsers can't launch native apps directly. Choose how clicking one of these should behave:</p>` +
       `<div class="attachment-handler-actions">` +
         `<button type="button" class="ah-btn ah-open">Open in new tab</button>` +
         `<button type="button" class="ah-btn ah-download">Download</button>` +
@@ -12626,112 +11980,6 @@
     dialog.querySelector(".ah-download").addEventListener("click", () => pick("download"));
     dialog.querySelector(".ah-cancel").addEventListener("click", close);
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
-  }
-
-  // A "that didn't work" popup, styled like the other attachment dialogs. Every
-  // reason revealing a file can fail routes through here, so a double-click on
-  // an attachment always answers with something rather than nothing.
-  function showAttachmentProblem(title, bodyHtml) {
-    const existing = document.getElementById("attachment-problem-modal");
-    if (existing) existing.remove();
-    const backdrop = document.createElement("div");
-    backdrop.id = "attachment-problem-modal";
-    backdrop.className = "modal-backdrop attachment-handler-backdrop";
-    const dialog = document.createElement("div");
-    dialog.className = "attachment-handler-dialog";
-    dialog.innerHTML =
-      `<h3>${escapeHtml(title)}</h3>` +
-      bodyHtml +
-      `<div class="attachment-handler-actions">` +
-        `<button type="button" class="ah-btn ap-ok">OK</button>` +
-      `</div>`;
-    backdrop.appendChild(dialog);
-    document.body.appendChild(backdrop);
-
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey);
-      backdrop.remove();
-    };
-    function onKey(e) {
-      if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); finish(); }
-    }
-    dialog.querySelector(".ap-ok").addEventListener("click", finish);
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) finish(); });
-    document.addEventListener("keydown", onKey);
-    dialog.querySelector(".ap-ok").focus();
-  }
-
-  // Asks for the storage folder's absolute path, and doubles as the place the
-  // one-time helper install is explained. onDone gets "" when cancelled.
-  function askFolderPath(folderName, onDone) {
-    const existing = document.getElementById("folder-path-modal");
-    if (existing) existing.remove();
-    const backdrop = document.createElement("div");
-    backdrop.id = "folder-path-modal";
-    backdrop.className = "modal-backdrop attachment-handler-backdrop";
-    const dialog = document.createElement("div");
-    dialog.className = "attachment-handler-dialog";
-    const label = folderName || "the storage folder";
-    // Only ever prefill a path the user actually gave us. A path *derived* from
-    // where index.html sits is a guess, and a wrong-but-plausible guess is worse
-    // than an empty box: it gets accepted, and then Explorer opens the wrong
-    // folder. It stays a placeholder, so pasting the real one is still one step.
-    const saved = folderDiskPath();
-    const hint = guessFolderDiskPath(folderName) || "C:\\Users\\you\\Notepad\\Data";
-    dialog.innerHTML =
-      `<h3>Where is “${escapeHtml(label)}” on this computer?</h3>` +
-      `<p>Only needed if attachments aren't opening in Explorer on their own. ` +
-      `In Explorer, hold <strong>Shift</strong> and right-click the folder holding ` +
-      `<code>notepad.json</code>, choose <strong>Copy as path</strong>, and paste it ` +
-      `below — that always gives the exact path.</p>` +
-      `<input type="text" class="ah-input" spellcheck="false" autocomplete="off" ` +
-      `placeholder="${escapeHtml(hint)}" value="${escapeHtml(saved)}" />` +
-      `<p class="ah-error"></p>` +
-      `<p>Opening Explorer also needs a one-time helper: double-click ` +
-      `<code>tools\\install-reveal-handler.cmd</code> in the notepad folder. Chrome ` +
-      `asks permission before opening it — choose “Allow”.</p>` +
-      `<div class="attachment-handler-actions">` +
-        `<button type="button" class="ah-btn fp-save">Save</button>` +
-      `</div>` +
-      `<button type="button" class="ah-cancel">Cancel</button>`;
-    backdrop.appendChild(dialog);
-    document.body.appendChild(backdrop);
-
-    const input = dialog.querySelector(".ah-input");
-    const error = dialog.querySelector(".ah-error");
-    let settled = false;
-    const finish = (value) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey);
-      backdrop.remove();
-      onDone(value);
-    };
-    function onKey(e) {
-      if (e.key === "Escape") finish("");
-    }
-    const submit = () => {
-      const value = input.value.trim().replace(/^"+|"+$/g, "");
-      if (!looksLikeWindowsPath(value)) {
-        error.textContent = "That doesn't look like a full path — for example C:\\Users\\you\\Notepad\\Data.";
-        input.focus();
-        return;
-      }
-      finish(value.replace(/[\\/]+$/, "") || value);
-    };
-
-    dialog.querySelector(".fp-save").addEventListener("click", submit);
-    dialog.querySelector(".ah-cancel").addEventListener("click", () => finish(""));
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); submit(); }
-    });
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) finish(""); });
-    document.addEventListener("keydown", onKey);
-    input.focus();
-    input.select();
   }
 
   function ensureLinkTargets(editor) {
@@ -13810,91 +13058,14 @@
     return clone.innerHTML;
   }
 
-  function addNoteTableResizer(th) {
-    const handle = document.createElement("span");
-    handle.className = "note-table-resizer";
-    handle.contentEditable = "false";
-    handle.title = "Drag to resize";
-    handle.addEventListener("mousedown", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const startX = e.clientX;
-      const startW = th.getBoundingClientRect().width;
-      handle.classList.add("dragging");
-      document.body.classList.add("col-resizing");
-      function onMove(ev) {
-        const delta = ev.clientX - startX;
-        const newW = Math.max(48, Math.round(startW + delta));
-        const px = newW + "px";
-        th.style.width = px;
-        th.style.minWidth = px;
-      }
-      function onUp() {
-        document.removeEventListener("mousemove", onMove);
-        document.removeEventListener("mouseup", onUp);
-        handle.classList.remove("dragging");
-        document.body.classList.remove("col-resizing");
-        const editor = th.closest(".editor");
-        if (editor) syncEditorState();
-      }
-      document.addEventListener("mousemove", onMove);
-      document.addEventListener("mouseup", onUp);
-    });
-    th.appendChild(handle);
-  }
-
   function decorateTablesInEditor(editor) {
     if (!editor) return;
     editor.querySelectorAll(".note-table-resizer").forEach((el) => el.remove());
-    editor.querySelectorAll("table thead tr > th").forEach((th) => {
-      addNoteTableResizer(th);
-    });
-  }
-
-  function addColCellResizer(cell) {
-    const handle = document.createElement("span");
-    handle.className = "col-cell-resizer";
-    handle.contentEditable = "false";
-    handle.title = "Drag to resize column";
-    handle.addEventListener("mousedown", (e) => {
-      const next = cell.nextElementSibling;
-      if (!next || !next.classList || !next.classList.contains("col-cell")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const startX = e.clientX;
-      const startA = cell.getBoundingClientRect().width;
-      const startB = next.getBoundingClientRect().width;
-      handle.classList.add("dragging");
-      document.body.classList.add("col-resizing");
-      function onMove(ev) {
-        const delta = ev.clientX - startX;
-        const newA = Math.max(60, Math.round(startA + delta));
-        const newB = Math.max(60, Math.round(startB - delta));
-        cell.style.flex = `0 0 ${newA}px`;
-        next.style.flex = `0 0 ${newB}px`;
-      }
-      function onUp() {
-        document.removeEventListener("mousemove", onMove);
-        document.removeEventListener("mouseup", onUp);
-        handle.classList.remove("dragging");
-        document.body.classList.remove("col-resizing");
-        syncEditorState();
-      }
-      document.addEventListener("mousemove", onMove);
-      document.addEventListener("mouseup", onUp);
-    });
-    cell.appendChild(handle);
   }
 
   function decorateColLayoutsInEditor(editor) {
     if (!editor) return;
     editor.querySelectorAll(".col-cell-resizer").forEach((el) => el.remove());
-    editor.querySelectorAll(".col-layout").forEach((layout) => {
-      const cells = Array.from(layout.children).filter((c) => c.classList && c.classList.contains("col-cell"));
-      for (let i = 0; i < cells.length - 1; i++) {
-        addColCellResizer(cells[i]);
-      }
-    });
   }
 
   function applyRectangularCellSelection(editor, table, a, b) {
@@ -14982,7 +14153,6 @@
   let fieldMenuHandle = null;
   let clearMenuHandle = null;
   let formatPainter = null;
-  let attachmentClickTimer = null;
   let tableStylePopupHandle = null;
   let noteLinkPickerHandle = null;
   let textColorPopupHandle = null;
@@ -17635,7 +16805,7 @@
   // re-checked on every resize and rotation.
   // ---------------------------------------------------------------------------
   const MOBILE_MAX_WIDTH = 760;
-  const MOBILE_POPUPS = ".text-color-popup, .tag-popup, .page-color-popup, .spacing-popup, .field-menu";
+  const MOBILE_POPUPS = ".text-color-popup, .tag-popup, .page-color-popup, .spacing-popup, .field-menu, .table-picker, .note-link-picker, .table-style-popup, .emoji-picker:not(.emoji-picker-dialog), .folder-settings-popup";
   let mobileHistoryClosing = false;
 
   function detectMobile() {
@@ -17650,7 +16820,13 @@
   }
 
   function applyMobileMode() {
-    document.documentElement.classList.toggle("mobile", detectMobile());
+    const mobile = detectMobile();
+    document.documentElement.classList.toggle("mobile", mobile);
+    // On a phone the storage, theme, import and export buttons are a sheet that
+    // opens from any view, rather than living in the List view's sidebar.
+    const tools = document.getElementById("side-tools");
+    const home = mobile ? document.querySelector(".app") : document.querySelector("aside");
+    if (tools.parentNode !== home) home.appendChild(tools);
     syncMobileViewport();
   }
 
@@ -17660,8 +16836,14 @@
   function syncMobileViewport() {
     const vv = window.visualViewport;
     const root = document.documentElement;
-    if (isMobile() && vv && vv.height) root.style.setProperty("--app-h", Math.round(vv.height) + "px");
-    else root.style.removeProperty("--app-h");
+    if (isMobile() && vv && vv.height) {
+      root.style.setProperty("--app-h", Math.round(vv.height) + "px");
+      // iOS slides the page up under the keyboard instead of resizing it.
+      root.style.setProperty("--app-top", Math.round(vv.offsetTop) + "px");
+    } else {
+      root.style.removeProperty("--app-h");
+      root.style.removeProperty("--app-top");
+    }
   }
 
   // Popups are placed beside the button that opened them, which on a phone can
@@ -17669,7 +16851,7 @@
   function keepPopupsOnScreen() {
     if (!isMobile()) return;
     const vw = document.documentElement.clientWidth;
-    const vh = window.innerHeight;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     document.querySelectorAll(MOBILE_POPUPS).forEach((el) => {
       if (el.hidden) return;
       el.style.transform = "";
@@ -17689,6 +16871,7 @@
   window.addEventListener("orientationchange", applyMobileMode);
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", syncMobileViewport);
+    window.visualViewport.addEventListener("scroll", syncMobileViewport);
   }
   document.addEventListener("click", (e) => {
     // The ⋯ button on an open note shows or hides the rest of its options.
@@ -17696,6 +16879,56 @@
     if (more) document.querySelector(".app").classList.toggle("mobile-tools-open");
     requestAnimationFrame(keepPopupsOnScreen);
   }, true);
+  // Phones close background pages without warning, so whatever is waiting to be
+  // saved goes out the moment the page is hidden; on return, look for changes
+  // saved from another device.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshFromFolder();
+    else saveBeforeLeaving();
+  });
+  window.addEventListener("pagehide", saveBeforeLeaving);
+
+  function saveBeforeLeaving() {
+    flushEditorSync();
+    if (!state.saveTimer) return;
+    clearTimeout(state.saveTimer);
+    // The page may be gone before a file or database write ends, so the note
+    // being edited is also put where writing is immediate.
+    const note = getActive();
+    if (note) {
+      try { localStorage.setItem(LEAVING_EDIT_KEY, JSON.stringify({ stamp: Date.now(), note })); } catch { /* too big */ }
+    }
+    runScheduledSave();
+  }
+
+  // Renaming a tab or folder and similar are on a double-click, which touch
+  // browsers don't reliably send. Send one after two quick taps unless the
+  // browser already did.
+  let lastTap = null;
+  let lastNativeDblClick = 0;
+  document.addEventListener("dblclick", (e) => { if (e.isTrusted) lastNativeDblClick = Date.now(); }, true);
+  document.addEventListener("touchend", (e) => {
+    const t = e.changedTouches[0];
+    if (!t || e.touches.length) { lastTap = null; return; }
+    const tap = { at: Date.now(), x: t.clientX, y: t.clientY };
+    const twice = lastTap && tap.at - lastTap.at < 350 && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 24;
+    lastTap = twice ? null : tap;
+    if (!twice) return;
+    setTimeout(() => {
+      if (Date.now() - lastNativeDblClick < 500) return;
+      const el = document.elementFromPoint(tap.x, tap.y);
+      if (el) el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, view: window, clientX: tap.x, clientY: tap.y }));
+    }, 60);
+  }, { passive: true });
+
+  document.getElementById("mobile-new-btn").addEventListener("click", () => createNote());
+  document.getElementById("storage-alert").addEventListener("click", () => handleStorageClick());
+  document.addEventListener("click", (e) => {
+    const app = document.querySelector(".app");
+    if (e.target.closest("#menu-btn")) app.classList.toggle("side-tools-open");
+    else if (!e.target.closest("#side-tools") || e.target.closest("#storage-btn, #import-btn, [data-format]")) app.classList.remove("side-tools-open");
+  });
+
   // The phone's Back button closes the open note rather than leaving the app.
   window.addEventListener("popstate", () => {
     if (mobileHistoryClosing) { mobileHistoryClosing = false; return; }
@@ -18568,6 +17801,19 @@
     folderSettingsPopupHandle = { close };
   }
 
+  // A card's column as a dropdown, since dragging one to a column that is off
+  // the side of a phone's screen isn't practical.
+  function makeMoveSelect(columns, current, onMove) {
+    const select = document.createElement("select");
+    select.className = "card-move";
+    select.setAttribute("aria-label", "Move to column");
+    for (const c of columns) select.appendChild(new Option(c.name, c.id));
+    select.value = current;
+    select.addEventListener("click", (e) => e.stopPropagation());
+    select.addEventListener("change", () => onMove(select.value));
+    return select;
+  }
+
   function buildKanbanColumn(col, firstColId, swimlaneCol, laneValue) {
     const colEl = document.createElement("div");
     colEl.className = "board-column";
@@ -18656,6 +17902,12 @@
         save();
         openNoteModal();
       });
+      card.appendChild(makeMoveSelect(scopedColumns(), col.id, (id) => {
+        note.columnId = id;
+        note.updated = Date.now();
+        save();
+        renderBoard();
+      }));
       notesEl.appendChild(card);
     }
 
@@ -22555,54 +21807,7 @@ th{background:#eee;text-align:left;font-weight:600}
       // needs to live inside it, in front of the editor.
       if (fieldsEl.parentNode !== body) body.insertBefore(fieldsEl, body.firstChild);
       body.style.setProperty("--fields-w", state.fieldsWidth + "px");
-      // The handle goes straight after the strip; row-reverse puts it on the
-      // correct side for a right-mounted column without any DOM difference.
-      let resizer = body.querySelector(".fields-resizer");
-      if (!resizer) {
-        resizer = document.createElement("div");
-        resizer.className = "fields-resizer";
-        resizer.title = "Drag to resize the fields area";
-        resizer.addEventListener("pointerdown", startFieldsResize);
-      }
-      if (fieldsEl.nextSibling !== resizer) body.insertBefore(resizer, fieldsEl.nextSibling);
     }
-  }
-
-  function startFieldsResize(e) {
-    if (e.button !== 0) return;
-    const resizer = e.currentTarget;
-    const body = resizer.parentNode;
-    const fieldsEl = body.querySelector(".note-fields");
-    if (!fieldsEl) return;
-    e.preventDefault();
-    const side = body.getAttribute("data-fields-pos");
-    const startX = e.clientX;
-    const startW = fieldsEl.getBoundingClientRect().width;
-    // Leave the editor a usable width however far the handle is dragged.
-    const maxW = Math.max(FIELDS_MIN_WIDTH, body.getBoundingClientRect().width - 300);
-    resizer.setPointerCapture(e.pointerId);
-    resizer.classList.add("dragging");
-    body.classList.add("resizing-fields");
-    let width = startW;
-    const onMove = (ev) => {
-      const dx = ev.clientX - startX;
-      // Dragging toward the editor grows the column on either side.
-      width = Math.round(side === "right" ? startW - dx : startW + dx);
-      width = Math.min(maxW, Math.max(FIELDS_MIN_WIDTH, width));
-      body.style.setProperty("--fields-w", width + "px");
-    };
-    const onUp = () => {
-      resizer.removeEventListener("pointermove", onMove);
-      resizer.removeEventListener("pointerup", onUp);
-      resizer.removeEventListener("pointercancel", onUp);
-      resizer.classList.remove("dragging");
-      body.classList.remove("resizing-fields");
-      state.fieldsWidth = width;
-      localStorage.setItem(FIELDS_WIDTH_KEY, String(width));
-    };
-    resizer.addEventListener("pointermove", onMove);
-    resizer.addEventListener("pointerup", onUp);
-    resizer.addEventListener("pointercancel", onUp);
   }
 
   function setFieldsPosition(pos) {
@@ -23470,43 +22675,6 @@ th{background:#eee;text-align:left;font-weight:600}
     }
   }
 
-  function addColumnResizer(th, columnId) {
-    const handle = document.createElement("span");
-    handle.className = "col-resizer";
-    handle.title = "Drag to resize";
-    handle.addEventListener("mousedown", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const startX = e.clientX;
-      const startW = th.getBoundingClientRect().width;
-      handle.classList.add("dragging");
-      document.body.classList.add("col-resizing");
-      function onMove(ev) {
-        const delta = ev.clientX - startX;
-        const newW = Math.max(50, Math.round(startW + delta));
-        const px = newW + "px";
-        th.style.width = px;
-        th.style.minWidth = px;
-        th.style.maxWidth = px;
-      }
-      function onUp() {
-        document.removeEventListener("mousemove", onMove);
-        document.removeEventListener("mouseup", onUp);
-        handle.classList.remove("dragging");
-        document.body.classList.remove("col-resizing");
-        const finalW = parseInt(th.style.width, 10);
-        if (Number.isFinite(finalW) && finalW > 0) {
-          if (!state.tableColumnWidths) state.tableColumnWidths = {};
-          state.tableColumnWidths[columnId] = finalW;
-          save();
-        }
-      }
-      document.addEventListener("mousemove", onMove);
-      document.addEventListener("mouseup", onUp);
-    });
-    th.appendChild(handle);
-  }
-
   function makeSortButton(columnId) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -23599,7 +22767,6 @@ th{background:#eee;text-align:left;font-weight:600}
     titleTh.appendChild(tagsToggle);
     titleTh.appendChild(makeSortButton("title"));
     applyColumnWidth(titleTh, "title");
-    addColumnResizer(titleTh, "title");
     headRow.appendChild(titleTh);
 
     if (showStatus) {
@@ -23611,7 +22778,6 @@ th{background:#eee;text-align:left;font-weight:600}
       statusTh.appendChild(statusLbl);
       statusTh.appendChild(makeSortButton("status"));
       applyColumnWidth(statusTh, "status");
-      addColumnResizer(statusTh, "status");
       headRow.appendChild(statusTh);
     }
 
@@ -23669,7 +22835,6 @@ th{background:#eee;text-align:left;font-weight:600}
 
       attachColumnDragHandlers(th, col);
       applyColumnWidth(th, col.id);
-      addColumnResizer(th, col.id);
 
       headRow.appendChild(th);
     }
@@ -25984,6 +25149,10 @@ th{background:#eee;text-align:left;font-weight:600}
       meta.appendChild(created);
     }
     card.appendChild(meta);
+    card.appendChild(makeMoveSelect(state.taskStages, taskStage(t), (id) => {
+      setTaskStageInNote(t.noteId, t.taskId, id);
+      renderTasks();
+    }));
     return card;
   }
 
@@ -26312,38 +25481,6 @@ th{background:#eee;text-align:left;font-weight:600}
     } catch { /* private mode */ }
     applySidebarWidth(saved);
     window.addEventListener("resize", () => applySidebarWidth(saved));
-    const handle = document.getElementById("sidebar-resizer");
-    handle.addEventListener("dblclick", () => {
-      saved = SIDEBAR_DEFAULT_WIDTH;
-      applySidebarWidth(saved);
-      try { localStorage.removeItem(SIDEBAR_WIDTH_KEY); } catch { /* private mode */ }
-    });
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      const startX = e.clientX;
-      const startW = handle.parentNode.getBoundingClientRect().width;
-      let width = startW;
-      handle.setPointerCapture(e.pointerId);
-      handle.classList.add("dragging");
-      document.body.classList.add("sidebar-resizing");
-      const onMove = (ev) => {
-        width = clampSidebarWidth(startW + ev.clientX - startX);
-        applySidebarWidth(width);
-      };
-      const onUp = () => {
-        handle.removeEventListener("pointermove", onMove);
-        handle.removeEventListener("pointerup", onUp);
-        handle.removeEventListener("pointercancel", onUp);
-        handle.classList.remove("dragging");
-        document.body.classList.remove("sidebar-resizing");
-        saved = width;
-        try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(width)); } catch { /* private mode */ }
-      };
-      handle.addEventListener("pointermove", onMove);
-      handle.addEventListener("pointerup", onUp);
-      handle.addEventListener("pointercancel", onUp);
-    });
   })();
 
   // The pop-up formatting menu for a Text field in the note body and for a
@@ -26403,12 +25540,6 @@ th{background:#eee;text-align:left;font-weight:600}
   // Event wiring
   $("#new-note").addEventListener("click", () => createNote());
   document.getElementById("storage-btn").addEventListener("click", handleStorageClick);
-  // Right-click corrects the folder's on-disk path when the Explorer jump lands
-  // in the wrong place (or the folder was moved).
-  document.getElementById("storage-btn").addEventListener("contextmenu", (e) => {
-    e.preventDefault();
-    if (state.folderName) promptFolderDiskPath();
-  });
   // Only the tabs that name a view: the Tasks toolbar reuses the tab styling
   // for its table/board toggle, and that must not fall through to setView.
   document.querySelectorAll(".view-tab[data-view]").forEach((tab) => {
@@ -27933,6 +27064,7 @@ th{background:#eee;text-align:left;font-weight:600}
   // A sign-in popup only exists to hand its code back to the page that opened it.
   if (oneDrivePopupReturn()) return;
   load();
+  await restoreLocalCopy();
   await initFolderStorage();
   // These run after the folder so the remote copy, when that's the chosen
   // backend, is the last thing applied and therefore the one on screen.
@@ -27940,7 +27072,14 @@ th{background:#eee;text-align:left;font-weight:600}
   await initOneDriveStorage();
   updateStorageBtn();
   if (state.notes.length === 0) {
-    createNote();
+    // Added directly rather than with createNote(), which would open it over
+    // the list and hide the way to an existing notepad.json.
+    const now = Date.now();
+    state.notes.push({
+      id: uid(), title: "Welcome", content: "", columnId: state.columns[0].id,
+      folderId: null, tagIds: [], created: now, updated: now,
+    });
+    state.activeId = state.notes[0].id;
     const n = getActive();
     if (n) {
       n.title = "Welcome";
@@ -27950,18 +27089,21 @@ th{background:#eee;text-align:left;font-weight:600}
         "<s>strikethrough</s>, and <code>inline code</code>.</p>" +
         "<h2>Quick tips</h2>" +
         "<ul>" +
-        "<li>Click <b>+ New</b> (or <code>Ctrl+N</code>) to create a note</li>" +
-        "<li>Search with the box above (<code>Ctrl+K</code>)</li>" +
-        "<li>Use the format bar or shortcuts: <code>Ctrl+B</code> / <code>Ctrl+I</code> / <code>Ctrl+U</code></li>" +
-        "<li>Notes auto-save to your browser</li>" +
-        "<li>Toggle theme and export as <code>.html</code> from the sidebar</li>" +
+        "<li>Tap <b>+</b> to create a note</li>" +
+        "<li>Tap <b>☰</b> then the storage button to open your <code>notepad.json</code></li>" +
+        "<li>Double-tap a tab, folder or field label for its options</li>" +
+        "<li>Changes save automatically</li>" +
         "</ul>" +
         "<blockquote>Start writing below — your changes save automatically.</blockquote>";
       save();
     }
   }
+  welcomeHtml = state.notes.length === 1 && state.notes[0].title === "Welcome" && state.notes[0].created === state.notes[0].updated
+    ? state.notes[0].content : null;
   aiInit();
   setView(state.view);
+  state.uiReady = true;
+  if (state.saveAfterInit) save();
   // A sign-in that had to leave the page (popup blocked) resumes here, once
   // there is something on screen to ask about.
   if (state.oneDriveConnectAfterInit) {
