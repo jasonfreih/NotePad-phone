@@ -1,0 +1,7 @@
+.claude/settings.local.json
+kanban_data.json
+web.config
+
+# Server storage: the notes themselves, and the access key, stay out of git
+notepad-data/
+notepad-config.php
