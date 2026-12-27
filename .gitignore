@@ -5,3 +5,9 @@ web.config
 # Server storage: the notes themselves, and the access key, stay out of git
 notepad-data/
 notepad-config.php
+
+# Bookkeeping files from Nextcloud and Syncthing: they list private file names
+.nextcloudsync.log
+.sync_*.db*
+.stfolder/
+.stversions/
