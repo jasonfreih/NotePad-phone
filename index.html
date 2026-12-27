@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Notepad" />
 <meta name="theme-color" content="#181825" />
 <title>Notepad</title>
-<meta name="application-version" content="1.576" />
+<meta name="application-version" content="1.577" />
 <script defer src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
 <script defer src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <style>
@@ -5115,6 +5115,7 @@
   html.mobile .spacing-popup,
   html.mobile .field-menu { max-width: calc(100vw - 16px); }
   html.mobile .save-progress { max-width: calc(100vw - 36px); }
+  html.mobile .emoji-picker { max-width: min(360px, calc(100% - 16px)); }
 
   /* Phone navigation: views along the bottom, + for a new note, and the
      storage, theme, import and export buttons in a sheet behind ☰. */
@@ -5984,7 +5985,7 @@
 
 <script>
 (async () => {
-  const APP_VERSION = "1.576";
+  const APP_VERSION = "1.577";
   const STORAGE_KEY = "notepad.notes.v1";
   const THEME_KEY = "notepad.theme";
   const CUSTOM_THEMES_KEY = "notepad.customThemes.v1";
@@ -9395,8 +9396,8 @@
     }
 
     const rect = input.getBoundingClientRect();
-    popup.style.left = rect.left + "px";
-    popup.style.top = (rect.bottom + 4) + "px";
+    popup.style.left = (rect.left) / phoneZoom() + "px";
+    popup.style.top = ((rect.bottom + 4)) / phoneZoom() + "px";
     popup.hidden = false;
   }
 
@@ -16812,16 +16813,38 @@
     const uaData = navigator.userAgentData;
     const phone = (uaData && uaData.mobile === true) ||
       /Android.+Mobile|iPhone|iPod|Windows Phone|Mobi/i.test(navigator.userAgent || "");
-    return phone || window.innerWidth <= MOBILE_MAX_WIDTH;
+    return phone || window.innerWidth <= MOBILE_MAX_WIDTH || isSmallTouchScreen();
+  }
+
+  // Chrome's "Desktop site" setting makes a phone claim to be a computer with a
+  // window about 980 pixels wide. The screen itself still tells the truth.
+  function isSmallTouchScreen() {
+    return navigator.maxTouchPoints > 0
+      && window.matchMedia("(pointer: coarse)").matches
+      && Math.min(screen.width, screen.height) <= MOBILE_MAX_WIDTH;
+  }
+
+  // In that mode the page is laid out wide and shrunk to fit, so enlarge it
+  // back to the size it would have had. 1 whenever nothing needs correcting.
+  function phoneScale() {
+    if (!isSmallTouchScreen() || !screen.width) return 1;
+    const scale = document.documentElement.clientWidth / screen.width;
+    return scale > 1.2 ? scale : 1;
   }
 
   function isMobile() {
     return document.documentElement.classList.contains("mobile");
   }
 
+  function phoneZoom() {
+    return parseFloat(document.documentElement.style.zoom) || 1;
+  }
+
   function applyMobileMode() {
     const mobile = detectMobile();
     document.documentElement.classList.toggle("mobile", mobile);
+    const scale = mobile ? phoneScale() : 1;
+    document.documentElement.style.zoom = scale === 1 ? "" : String(scale);
     // On a phone the storage, theme, import and export buttons are a sheet that
     // opens from any view, rather than living in the List view's sidebar.
     const tools = document.getElementById("side-tools");
@@ -16837,9 +16860,9 @@
     const vv = window.visualViewport;
     const root = document.documentElement;
     if (isMobile() && vv && vv.height) {
-      root.style.setProperty("--app-h", Math.round(vv.height) + "px");
+      root.style.setProperty("--app-h", Math.round(vv.height / phoneZoom()) + "px");
       // iOS slides the page up under the keyboard instead of resizing it.
-      root.style.setProperty("--app-top", Math.round(vv.offsetTop) + "px");
+      root.style.setProperty("--app-top", Math.round(vv.offsetTop / phoneZoom()) + "px");
     } else {
       root.style.removeProperty("--app-h");
       root.style.removeProperty("--app-top");
@@ -16850,7 +16873,7 @@
   // put part of one past the edge of the screen; nudge any that are back in.
   function keepPopupsOnScreen() {
     if (!isMobile()) return;
-    const vw = document.documentElement.clientWidth;
+    const vw = window.innerWidth;
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     document.querySelectorAll(MOBILE_POPUPS).forEach((el) => {
       if (el.hidden) return;
@@ -16862,7 +16885,7 @@
       if (r.left + dx < 8) dx = 8 - r.left;
       if (r.bottom > vh - 8) dy = vh - 8 - r.bottom;
       if (r.top + dy < 8) dy = 8 - r.top;
-      if (dx || dy) el.style.transform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px)`;
+      if (dx || dy) el.style.transform = `translate(${Math.round(dx / phoneZoom())}px, ${Math.round(dy / phoneZoom())}px)`;
     });
   }
 
@@ -25497,9 +25520,11 @@ th{background:#eee;text-align:left;font-weight:600}
     function position() {
       if (!host) return;
       const r = host.getBoundingClientRect();
-      bar.style.left = Math.max(4, Math.min(r.left, window.innerWidth - bar.offsetWidth - 4)) + "px";
-      const above = r.top - bar.offsetHeight - 4;
-      bar.style.top = (above >= 4 ? above : r.bottom + 4) + "px";
+      const z = phoneZoom();
+      const own = bar.getBoundingClientRect();
+      bar.style.left = Math.max(4, Math.min(r.left, window.innerWidth - own.width - 4)) / z + "px";
+      const above = r.top - own.height - 4;
+      bar.style.top = (above >= 4 ? above : r.bottom + 4) / z + "px";
     }
     for (const tool of RICH_CELL_TOOLS) {
       const b = document.createElement("button");
