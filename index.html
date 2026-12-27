@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Notepad" />
 <meta name="theme-color" content="#181825" />
 <title>Notepad</title>
-<meta name="application-version" content="1.578" />
+<meta name="application-version" content="1.579" />
 <script defer src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
 <script defer src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <style>
@@ -3566,9 +3566,8 @@
     gap: 12px;
   }
   .note-fields:empty { display: none; }
-  /* Hidden by the toolbar toggle: the strip and, for a side-mounted strip,
-     its drag handle both go, so the editor takes the whole width. */
-  .note-fields.fields-hidden,
+  /* Hidden by the toolbar toggle. */
+  .note-fields.fields-hidden { display: none !important; }
   .fields-toggle-btn {
     background: transparent;
     color: var(--muted);
@@ -5089,17 +5088,36 @@
   html.mobile .format-bar { padding: 4px 6px; }
   html.mobile .format-bar button.fmt { padding: 8px 10px; min-width: 38px; font-size: 14px; white-space: nowrap; }
   html.mobile .editor { padding: 14px 12px; font-size: 16px; }
-  html.mobile .note-fields { padding: 6px 10px; }
-  html.mobile .note-body[data-fields-pos="left"],
-  html.mobile .note-body[data-fields-pos="right"] { flex-direction: column; }
-  html.mobile .note-body[data-fields-pos="left"] .note-fields,
-  html.mobile .note-body[data-fields-pos="right"] .note-fields {
-    flex: 0 0 auto;
-    max-height: 35%;
-    border-left: none;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+  /* The fields scroll with the note (see placeFieldsOnPhone). Pinned to the
+     left so they stay put when a wide table is scrolled sideways. */
+  html.mobile .note-fields,
+  html.mobile .fields-fold { position: sticky; left: 0; width: 100%; }
+  html.mobile .note-fields { flex-direction: column; flex-wrap: nowrap; padding: 4px 12px 14px; gap: 12px; }
+  html.mobile .note-fields.fields-folded { display: none; }
+  html.mobile .note-fields .note-field { width: 100%; min-width: 0; max-width: 100%; }
+  html.mobile .note-fields .rich-cell { width: 100%; min-width: 0; max-width: 100%; }
+  html.mobile .note-fields input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  html.mobile .note-fields select { min-height: 42px; max-width: 100%; }
+  html.mobile .fields-fold {
+    display: block;
+    min-height: 44px;
+    padding: 8px 12px;
+    text-align: left;
+    background: var(--panel);
+    color: var(--muted);
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 600;
   }
+  html.mobile .fields-fold[hidden] { display: none; }
+  html.mobile .editor-wrapper { min-height: 0; }
+  html.mobile .fields-below .editor { min-height: 60%; }
+  /* With the keyboard up or the phone on its side, the page needs the room. */
+  @media (max-height: 480px) {
+    html.mobile .app.note-modal-open .footer { display: none; }
+  }
+  /* The ⋯ options may wrap to several rows; never let them take over. */
+  html.mobile .app.mobile-tools-open .toolbar { max-height: 50%; overflow-y: auto; flex-shrink: 0; }
 
   html.mobile .board-column { width: 84vw; min-width: 84vw; }
   html.mobile #timeline-calendar,
@@ -5985,7 +6003,7 @@
 
 <script>
 (async () => {
-  const APP_VERSION = "1.578";
+  const APP_VERSION = "1.579";
   const STORAGE_KEY = "notepad.notes.v1";
   const THEME_KEY = "notepad.theme";
   const CUSTOM_THEMES_KEY = "notepad.customThemes.v1";
@@ -6040,6 +6058,7 @@
   const FIELDS_POSITIONS = ["top", "left", "right", "bottom"];
   const FIELDS_WIDTH_KEY = "notepad.fieldsWidth.v1";
   const FIELDS_HIDDEN_KEY = "notepad.fieldsHidden.v1";
+  const FIELDS_FOLDED_KEY = "notepad.fieldsFolded.v1";
   const FIELDS_MIN_WIDTH = 160;
   const FIELDS_DEFAULT_WIDTH = 260;
   const SIDEBAR_WIDTH_KEY = "notepad.sidebarWidth.v1";
@@ -21844,6 +21863,10 @@ th{background:#eee;text-align:left;font-weight:600}
     const formatBar = editorArea.querySelector(".format-bar");
     if (!fieldsEl || !body) return;
     const pos = noteFieldsPosition(getActive());
+    if (isMobile()) {
+      placeFieldsOnPhone(fieldsEl, body, pos);
+      return;
+    }
     if (pos === "top") {
       body.removeAttribute("data-fields-pos");
       if (formatBar && fieldsEl.nextElementSibling !== formatBar) {
@@ -21856,6 +21879,42 @@ th{background:#eee;text-align:left;font-weight:600}
       if (fieldsEl.parentNode !== body) body.insertBefore(fieldsEl, body.firstChild);
       body.style.setProperty("--fields-w", state.fieldsWidth + "px");
     }
+  }
+
+  // A phone has no room for a strip that stays put beside the text: with more
+  // than a few fields it would fill the screen. There the fields are part of
+  // the page, scrolling away with the note, and fold up behind their heading.
+  // Whether they are folded is this phone's own setting, not the note's.
+  function placeFieldsOnPhone(fieldsEl, body, pos) {
+    body.removeAttribute("data-fields-pos");
+    const page = body.querySelector(".editor-wrapper");
+    const editor = page.querySelector(".editor");
+    let fold = page.querySelector(".fields-fold");
+    if (!fold) {
+      fold = document.createElement("button");
+      fold.type = "button";
+      fold.className = "fields-fold";
+      fold.addEventListener("click", () => {
+        const folded = localStorage.getItem(FIELDS_FOLDED_KEY) !== "1";
+        localStorage.setItem(FIELDS_FOLDED_KEY, folded ? "1" : "0");
+        paintFieldsFold();
+      });
+    }
+    page.classList.toggle("fields-below", pos === "bottom");
+    if (pos === "bottom") editor.after(fold, fieldsEl);
+    else page.prepend(fold, fieldsEl);
+    paintFieldsFold();
+  }
+
+  function paintFieldsFold() {
+    const fold = editorArea.querySelector(".fields-fold");
+    const fieldsEl = editorArea.querySelector(".note-fields");
+    if (!fold || !fieldsEl) return;
+    const folded = localStorage.getItem(FIELDS_FOLDED_KEY) === "1";
+    fold.hidden = !state.tableColumns.length || noteFieldsHidden(getActive());
+    fold.textContent = `${folded ? "▸" : "▾"} Fields (${state.tableColumns.length})`;
+    fold.setAttribute("aria-expanded", String(!folded));
+    fieldsEl.classList.toggle("fields-folded", folded);
   }
 
   function setFieldsPosition(pos) {
@@ -21889,6 +21948,7 @@ th{background:#eee;text-align:left;font-weight:600}
       btn.textContent = hidden ? "▤ Fields" : "▤ Fields ✓";
       btn.title = hidden ? "Show the fields section" : "Hide the fields section";
     }
+    paintFieldsFold();
   }
 
   function setFieldsHidden(hidden) {
