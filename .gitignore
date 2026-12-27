@@ -11,3 +11,8 @@ notepad-config.php
 .sync_*.db*
 .stfolder/
 .stversions/
+
+# Android app: built files and signing keys
+android/build/
+*.keystore
+*.apk

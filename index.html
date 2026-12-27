@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Notepad" />
 <meta name="theme-color" content="#181825" />
 <title>Notepad</title>
-<meta name="application-version" content="1.577" />
+<meta name="application-version" content="1.578" />
 <script defer src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
 <script defer src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <style>
@@ -5985,7 +5985,7 @@
 
 <script>
 (async () => {
-  const APP_VERSION = "1.577";
+  const APP_VERSION = "1.578";
   const STORAGE_KEY = "notepad.notes.v1";
   const THEME_KEY = "notepad.theme";
   const CUSTOM_THEMES_KEY = "notepad.customThemes.v1";
@@ -6223,7 +6223,12 @@
 
   // One store holds the workspace folder's handle (under IDB_HANDLE_KEY) and
   // each note's own save folder (under "note:<id>").
+  // In the Android app (see android/), window.notepadAndroid stands in for the
+  // browser's folder access and remembers the chosen folder or file itself.
+  const androidApp = window.notepadAndroid || null;
+
   async function getStoredHandle(key = IDB_HANDLE_KEY) {
+    if (androidApp && key === IDB_HANDLE_KEY) return androidApp.savedHandle();
     try {
       const db = await openHandleDB();
       return await new Promise((resolve) => {
@@ -6236,6 +6241,7 @@
   }
 
   async function storeHandle(handle, key = IDB_HANDLE_KEY) {
+    if (androidApp && key === IDB_HANDLE_KEY) { androidApp.rememberHandle(handle); return; }
     const db = await openHandleDB();
     await new Promise((resolve, reject) => {
       const tx = db.transaction(IDB_STORE, "readwrite");
@@ -6246,6 +6252,7 @@
   }
 
   async function clearStoredHandle(key = IDB_HANDLE_KEY) {
+    if (androidApp && key === IDB_HANDLE_KEY) { androidApp.rememberHandle(null); return; }
     try {
       const db = await openHandleDB();
       await new Promise((resolve) => {
@@ -6834,7 +6841,7 @@
   let welcomeHtml = null;
 
   function folderStoreKey() {
-    return "folder:" + state.folderName;
+    return "folder:" + ((state.dirHandle && state.dirHandle.uid) || state.folderName);
   }
 
   function noteSignature(note) {
@@ -7108,6 +7115,8 @@
   }
 
   function openNotesFile() {
+    // The Android app can write to the picked file, so it is edited in place.
+    if (androidApp) { pickFolder(() => androidApp.pickFile()); return; }
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".json,application/json";
@@ -7248,7 +7257,7 @@
 
   async function backupNotesFile() {
     if (state.fileName) { await saveNotesToFile(); return; }
-    if (remoteMode() || !state.dirHandle) {
+    if (remoteMode() || !state.dirHandle || state.dirHandle.singleFile) {
       flushEditorSync();
       await handOverFile(new Blob([JSON.stringify(serializeFolderState())], { type: "application/json" }), backupFileName());
       return;
@@ -7313,7 +7322,7 @@
   let serverWritePendingResolve = null;
 
   function serverCapable() {
-    return location.protocol === "http:" || location.protocol === "https:";
+    return !androidApp && location.protocol === "http:" || location.protocol === "https:";
   }
 
   function serverApiUrl(action, params = {}) {
@@ -7638,7 +7647,7 @@
   function oneDriveCapable() {
     // Microsoft won't send a sign-in back to a file:// page, and PKCE needs
     // WebCrypto, which only secure contexts (https, or http on localhost) have.
-    return (location.protocol === "https:" || location.protocol === "http:")
+    return !androidApp && (location.protocol === "https:" || location.protocol === "http:")
       && !!(window.crypto && window.crypto.subtle);
   }
 
@@ -8432,6 +8441,12 @@
     backdrop.appendChild(dialog);
     document.body.appendChild(backdrop);
 
+    if (androidApp) {
+      for (const choice of ["server", "onedrive"]) dialog.querySelector(`[data-choice="${choice}"]`).remove();
+      dialog.querySelector('[data-choice="open"] .sc-note').textContent = "Pick the file itself, anywhere on the phone. Every change is saved straight back to it.";
+      dialog.querySelector('[data-choice="savefile"] .sc-title').textContent = "💾 Save a copy of notepad.json";
+      dialog.querySelector('[data-choice="savefile"] .sc-note').textContent = "Choose where to put it.";
+    }
     const keyBox = dialog.querySelector(".sc-key");
     const keyInput = dialog.querySelector(".sc-key-input");
     const errorEl = dialog.querySelector(".sc-error");
@@ -8473,6 +8488,7 @@
         if (choice === "savefile") { close(); await saveNotesToFile(); return; }
         if (choice === "folder") {
           close();
+          if (androidApp) { await pickFolder(); return; }
           rememberStorageMode("folder");
           state.serverReady = false;
           state.oneDriveReady = false;
@@ -8652,14 +8668,14 @@
     }
   }
 
-  async function pickFolder() {
+  async function pickFolder(pick = () => window.showDirectoryPicker({ mode: "readwrite" })) {
     if (!("showDirectoryPicker" in window)) {
       alert("This browser can't open folders. On Android use Chrome; on an iPhone use OneDrive, or open and save notepad.json from the storage menu.");
       return;
     }
     let handle;
     try {
-      handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      handle = await pick();
     } catch (err) {
       if (err && err.name !== "AbortError") console.error(err);
       return;
@@ -8667,6 +8683,14 @@
     try {
       if ((await handle.requestPermission({ mode: "readwrite" })) !== "granted") return;
     } catch { /* older Chromium without requestPermission — continue */ }
+    if (handle.singleFile) {
+      let picked = null;
+      try { picked = JSON.parse(await (await (await handle.getFileHandle(NOTES_FILE_NAME)).getFile()).text()); } catch { /* reported below */ }
+      if (!picked || !Array.isArray(picked.notes)) {
+        alert(`“${handle.name}” isn't a notepad.json file, so nothing was changed.`);
+        return;
+      }
+    }
     await storeHandle(handle);
     rememberStorageMode("folder");
     state.serverReady = false;
@@ -8688,7 +8712,7 @@
     if (!state.dirHandle) return pickFolder();
     try {
       const perm = await state.dirHandle.requestPermission({ mode: "readwrite" });
-      if (perm !== "granted") return;
+      if (perm !== "granted") { openStorageChooser(); return; }
     } catch (err) {
       console.error(err);
       return pickFolder();
@@ -8696,8 +8720,9 @@
     state.needsPermission = false;
     attachmentUrlCache.clear();
     const data = await readFromFolder();
-    if (state.folderUnreadable) alert("notepad.json couldn't be read. It may still be syncing — wait a moment and try again.");
-    else if (adoptStore(data || {}, folderStoreKey(), `“${state.folderName}”`) === "write") await writeToFolder();
+    if (state.folderUnreadable) {
+      if (confirm("notepad.json couldn't be read. It may still be copying or syncing, or it was moved or replaced.\n\nOK — choose it again.\nCancel — try later.")) openStorageChooser();
+    } else if (adoptStore(data || {}, folderStoreKey(), `“${state.folderName}”`) === "write") await writeToFolder();
     updateStorageBtn();
   }
 

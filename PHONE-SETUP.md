@@ -3,7 +3,23 @@
 This is the phone version of the notepad. It reads and writes the same
 `notepad.json` as the desktop version, in the same format.
 
-## Opening the app
+## The Android app
+
+`Notepad.apk` is the same notepad as an installed app. It works offline and edits
+`notepad.json` in place.
+
+1. Copy the APK to the phone and tap it. Allow the app you opened it from to
+   install unknown apps when Android asks.
+2. In Notepad, tap **☰**, then the storage button.
+3. Choose **A folder on this phone** for a folder holding `notepad.json` (this also
+   stores attachments and backups), or **Open a notepad.json file** for the file alone.
+
+Install a newer APK over the old one; removing the app first would delete notes
+kept under **This phone only**. The app has no OneDrive or web server storage.
+
+To build it, see `android/build.sh`. Updates must be signed with the same key.
+
+## Opening it in a browser instead
 
 A phone needs the page at an `https://` address. GitHub Pages is the simplest:
 in the repository, open **Settings → Pages**, choose **Deploy from a branch**,
