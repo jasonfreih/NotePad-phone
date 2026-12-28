@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Notepad" />
 <meta name="theme-color" content="#181825" />
 <title>Notepad</title>
-<meta name="application-version" content="1.580" />
+<meta name="application-version" content="1.581" />
 <script defer src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
 <script defer src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <style>
@@ -5561,7 +5561,7 @@
     <button id="menu-btn" type="button" class="backup-btn" title="Storage, theme, import and export" aria-label="Menu">☰</button>
     <div class="view-switcher inline main-views">
       <button class="view-tab active" data-view="list">☰ List</button>
-      <button class="view-tab" data-view="table">▦ Table</button>
+      <button class="view-tab" data-view="board">⊞ Board</button>
       <button class="view-tab" data-view="tasks">✓ Tasks</button>
     </div>
     <div class="table-toolbar view-tools" id="list-toolbar">
@@ -5570,18 +5570,17 @@
       <button id="list-reset-filters" class="reset-filters-btn" title="Clear the search, folder, and tag filters">↺ Reset</button>
       <button id="new-note" title="New note">+ New</button>
     </div>
-    <div class="table-toolbar view-tools" id="table-toolbar">
-      <span id="table-row-count" class="table-row-count"></span>
+    <div class="board-toolbar view-tools" id="board-toolbar">
       <span style="flex:1"></span>
-      <button id="table-views-btn" class="board-tag-filter-btn" title="Saved views: a named set of filters, sort and column visibility">View: None</button>
-      <button id="table-export-excel" title="Export the visible rows to an Excel (.xlsx) file">⬇ Excel</button>
-      <button id="table-export-pptx" title="Export the visible rows and columns to a PowerPoint file">⬇ PowerPoint</button>
-      <button id="table-reset-filters" title="Clear all filters, tags, and search">↺ Reset</button>
-      <button id="table-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show notes marked as hidden from the Table">&#x1F441; Hidden</button>
-      <button id="table-tag-filter-btn" class="board-tag-filter-btn" title="Filter by tag">Tags: All</button>
-      <button id="table-columns-btn" class="board-tag-filter-btn" title="Choose which columns are shown">Columns: All</button>
-      <button id="table-color-btn" class="page-color-btn" title="Table colors">🎨</button>
-      <button id="table-add-column">+ Column</button>
+      <button id="board-reset-filters" title="Clear all filters, tags, and search">↺ Reset</button>
+      <label class="swimlane-picker-label">Swim lanes:
+        <select id="board-swimlane-select"></select>
+      </label>
+      <button id="board-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show notes marked as hidden from the Board">&#x1F441; Hidden</button>
+      <button id="board-tag-filter-btn" class="board-tag-filter-btn" title="Filter by tag">Tags: All</button>
+      <button id="board-export-pptx" title="Export this board, as filtered, to a PowerPoint file">⬇ PowerPoint</button>
+      <button id="board-color-btn" class="page-color-btn" title="Board colors">🎨</button>
+      <button id="board-add-column">+ Column</button>
     </div>
     <div class="table-toolbar view-tools" id="tasks-toolbar">
       <div class="view-switcher inline tasks-layout" title="Lay the tasks out as a grid, a kanban board, or a calendar of due dates">
@@ -5596,7 +5595,7 @@
       <label class="swimlane-picker-label tasks-kanban-tool">Swim lanes:
         <select id="tasks-swimlane-select"></select>
       </label>
-      <button id="tasks-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show tasks from notes marked as hidden from the Table">&#x1F441; Hidden</button>
+      <button id="tasks-show-hidden-btn" type="button" class="board-tag-filter-btn show-hidden-btn" aria-pressed="false" title="Show tasks from notes marked as hidden from the Board">&#x1F441; Hidden</button>
       <button id="tasks-tag-filter-btn" class="board-tag-filter-btn" title="Filter tasks by their note's tags">Tags: All</button>
       <button id="tasks-export-pptx" class="tasks-kanban-tool" title="Export this kanban, as filtered, to a PowerPoint file">⬇ PowerPoint</button>
       <button id="tasks-color-btn" class="page-color-btn tasks-kanban-tool" title="Kanban colors">🎨</button>
@@ -5683,14 +5682,9 @@
   </aside>
   <main>
     <div id="editor-area"></div>
-    <div id="table-area" hidden>
-      <div id="table-tag-filter-popup" class="tag-popup" hidden></div>
-      <div class="table-scroll">
-        <table class="notes-table">
-          <thead id="table-head"></thead>
-          <tbody id="table-body"></tbody>
-        </table>
-      </div>
+    <div id="board-area" hidden>
+      <div class="board-columns" id="board-columns"></div>
+      <div id="board-tag-filter-popup" class="tag-popup" hidden></div>
     </div>
     <div id="tasks-area" hidden>
       <div class="table-scroll" id="tasks-table-scroll">
@@ -5785,23 +5779,23 @@
   </div>
 </div>
 
-<div id="table-color-popup" class="page-color-popup" hidden>
+
+<div id="board-color-popup" class="page-color-popup" hidden>
   <div class="pc-scope"></div>
   <div class="pc-row">
-    <label>Table area</label>
-    <input type="color" class="tc-area-input" />
-    <button type="button" class="pc-reset" data-target="table-area">Reset</button>
+    <label>Board background</label>
+    <input type="color" class="bc-board-input" />
+    <button type="button" class="pc-reset" data-target="board">Reset</button>
   </div>
-  <div class="color-presets-row" data-slot="area"></div>
+  <div class="color-presets-row" data-slot="board"></div>
   <div class="pc-row">
-    <label>Table</label>
-    <input type="color" class="tc-table-input" />
-    <button type="button" class="pc-reset" data-target="table">Reset</button>
+    <label>Columns</label>
+    <input type="color" class="bc-columns-input" />
+    <button type="button" class="pc-reset" data-target="columns">Reset</button>
   </div>
-  <div class="color-presets-row" data-slot="table"></div>
+  <div class="color-presets-row" data-slot="columns"></div>
   <button type="button" class="color-presets-edit">Edit presets</button>
 </div>
-
 
 <div id="tasks-color-popup" class="page-color-popup" hidden>
   <div class="pc-row">
@@ -5917,32 +5911,10 @@
   <button type="button" class="color-presets-edit">Edit presets</button>
 </div>
 
-<div id="column-editor-backdrop" class="col-edit-backdrop" hidden>
-  <div class="column-editor" role="dialog" aria-modal="true">
-    <h3 class="col-edit-title">Add column</h3>
-    <label>Name
-      <input class="col-edit-name" type="text" placeholder="e.g. Status" />
-    </label>
-    <label>Type
-      <select class="col-edit-type"></select>
-    </label>
-    <label class="col-edit-options-wrap" hidden>Options (one per line)
-      <textarea class="col-edit-options" placeholder="Option A&#10;Option B&#10;Option C"></textarea>
-    </label>
-    <div class="col-edit-icons-wrap" hidden>
-      <label>Emojis to choose from (drag to reorder)</label>
-      <div class="col-edit-icons-host"></div>
-    </div>
-    <div class="col-edit-actions">
-      <button type="button" class="col-edit-cancel">Cancel</button>
-      <button type="button" class="col-edit-save">Save</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (async () => {
-  const APP_VERSION = "1.580";
+  const APP_VERSION = "1.581";
   const STORAGE_KEY = "notepad.notes.v1";
   const THEME_KEY = "notepad.theme";
   const CUSTOM_THEMES_KEY = "notepad.customThemes.v1";
@@ -6128,7 +6100,7 @@
     base: null,               // { store, notes: [[id, signature]], ids: [] }
     folderStamp: null,        // date, size and savedAt of the file last read or written
     folderUnreadable: false,
-    desktopView: null,        // "board" | "timeline" when notepad.json was last left on one
+    desktopView: null,        // "table" | "timeline" when notepad.json was last left on one
     fileName: null,           // a notepad.json opened by hand (phones without folder access)
     fileDirty: false,         // …with changes not yet saved back to it
     extraFileKeys: {},        // anything in notepad.json this version doesn't know about
@@ -6640,12 +6612,12 @@
     return true;
   }
 
-  // The desktop version also has Board and Timeline views. The phone leaves them
+  // The desktop version also has Table and Timeline views. The phone leaves them
   // out but keeps everything notepad.json holds for them.
-  const DESKTOP_VIEWS = ["board", "timeline"];
+  const DESKTOP_VIEWS = ["table", "timeline"];
 
   function normalizeView(view) {
-    return view === "table" || view === "tasks" ? view : "list";
+    return view === "board" || view === "tasks" ? view : "list";
   }
 
   function serializeFolderState() {
@@ -9021,8 +8993,8 @@
     state.notes.unshift(note);
     state.activeId = note.id;
     save();
-    if (state.view === "table") {
-      renderTable();
+    if (state.view === "board") {
+      renderBoard();
       openNoteModal({ focusTitle: true });
     } else if (isMobile()) {
       if (state.view === "tasks") renderTasks();
@@ -9047,7 +9019,7 @@
       state.activeId = state.notes[0]?.id || null;
     }
     save();
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     else render();
     return true;
   }
@@ -9069,7 +9041,7 @@
     state.notes.splice(idx + 1, 0, copy);
     state.activeId = copy.id;
     save();
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     else render();
   }
 
@@ -9486,7 +9458,7 @@
       item.draggable = true;
       item.dataset.noteId = note.id;
       item.innerHTML = `
-        <input type="checkbox" class="note-hide-toggle" title="Hide from the Table" />
+        <input type="checkbox" class="note-hide-toggle" title="Hide from the Board" />
         <div class="note-item-content">
           <div class="note-title"></div>
           <div class="note-preview"></div>
@@ -9946,7 +9918,7 @@
         <button class="tag-btn" title="Category tag">+ Tag</button>
         <button class="ai-open-btn ai-toolbar-btn" title="AI: ask about your notes, auto-organize, extract tasks">✨ AI</button>
         <button class="fields-toggle-btn" title="Hide the fields section">▤ Fields</button>
-        <label class="note-visible-toggle" title="Show this note as a row in the Table"><input type="checkbox" class="note-visible-cb" /> In Table</label>
+        <label class="note-visible-toggle" title="Show this note as a card on the Board"><input type="checkbox" class="note-visible-cb" /> On Board</label>
         <button class="note-pptx-btn" title="Export this note to a PowerPoint file">⬇ PowerPoint</button>
         <button class="note-delete-btn" title="Delete this note">🗑 Delete</button>
         <button class="page-color-btn" title="Page colors">🎨</button>
@@ -10129,7 +10101,7 @@
       fillStatusSelect();
       statusSelect.addEventListener("change", () => {
         updateActive({ columnId: statusSelect.value });
-        if (state.view === "table") renderTable();
+        if (state.view === "board") renderBoard();
       });
     }
     const folderSelect = editorArea.querySelector(".note-folder-select");
@@ -10146,7 +10118,7 @@
         // status to the new folder's columns, then persist both.
         fillStatusSelect();
         updateActive({ folderId: note.folderId, columnId: note.columnId });
-        if (state.view === "table") renderTable();
+        if (state.view === "board") renderBoard();
       });
     }
     renderNoteFields(note);
@@ -10158,7 +10130,7 @@
       fieldsToggleBtn.addEventListener("mousedown", (e) => e.preventDefault());
       fieldsToggleBtn.addEventListener("click", () => setFieldsHidden(!noteFieldsHidden(getActive())));
     }
-    // Ticked = the note is a card on the Board and a row in the Table. The
+    // Ticked = the note is a card on the Board (and a row in the desktop Table). The
     // same flag drives the sidebar's hide toggle, so both stay in step.
     syncNoteVisibleToggle(note);
     const visibleCb = editorArea.querySelector(".note-visible-cb");
@@ -15755,7 +15727,7 @@
 
   function refreshTagViews() {
     renderList();
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     const activeNote = getActive();
     const tagBtn = editorArea.querySelector(".tag-btn");
     if (tagBtn && activeNote) renderTagButton(tagBtn, activeNote);
@@ -16766,7 +16738,7 @@
       save();
 
       renderFolderTabs();
-      if (state.view === "table") renderTable();
+      if (state.view === "board") renderBoard();
       else if (state.view === "tasks") renderTasks();
       else render();
       renderList();
@@ -16976,9 +16948,9 @@
     document.querySelector(".app").classList.remove("note-modal-open");
     const backdrop = document.getElementById("note-modal-backdrop");
     if (backdrop) backdrop.remove();
-    if (state.view === "table") {
+    if (state.view === "board") {
       document.getElementById("editor-area").hidden = true;
-      renderTable();
+      renderBoard();
     } else if (state.view === "tasks") {
       document.getElementById("editor-area").hidden = true;
       renderTasks();
@@ -16991,18 +16963,110 @@
     state.view = view;
     localStorage.setItem(VIEW_KEY, view);
     const app = document.querySelector(".app");
-    app.classList.toggle("table-mode", view === "table");
+    app.classList.toggle("board-mode", view === "board");
     app.classList.toggle("tasks-mode", view === "tasks");
     document.getElementById("editor-area").hidden = view !== "list";
-    document.getElementById("table-area").hidden = view !== "table";
+    document.getElementById("board-area").hidden = view !== "board";
     document.getElementById("tasks-area").hidden = view !== "tasks";
     document.querySelectorAll(".view-tab[data-view]").forEach((t) => {
       t.classList.toggle("active", t.dataset.view === view);
     });
     renderFolderTabs();
-    if (view === "table") renderTable();
+    if (view === "board") renderBoard();
     else if (view === "tasks") renderTasks();
     else render();
+  }
+
+  function addColumn() {
+    const name = prompt("Column name:", "New Column");
+    if (!name || !name.trim()) return;
+    scopedColumns().push({ id: uid(), name: name.trim() });
+    save();
+    renderBoard();
+  }
+
+  function renameColumn(id, name) {
+    const col = scopedColumns().find((c) => c.id === id);
+    if (!col) return;
+    const trimmed = (name || "").trim();
+    if (!trimmed) return;
+    col.name = trimmed;
+    save();
+  }
+
+  function reorderBoardColumn(srcId, targetId, placeAfter) {
+    if (!srcId || srcId === targetId) return;
+    const arr = scopedColumns();
+    const srcIdx = arr.findIndex((c) => c.id === srcId);
+    if (srcIdx === -1) return;
+    const [moved] = arr.splice(srcIdx, 1);
+    let targetIdx = arr.findIndex((c) => c.id === targetId);
+    if (targetIdx === -1) {
+      arr.splice(srcIdx, 0, moved);
+      return;
+    }
+    if (placeAfter) targetIdx += 1;
+    arr.splice(targetIdx, 0, moved);
+    save();
+    renderBoard();
+  }
+
+  const BOARD_COL_DRAG_TYPE = "application/x-kanban-col";
+
+  function attachBoardColumnDragHandlers(colEl, col) {
+    colEl.draggable = true;
+    colEl.addEventListener("dragstart", (e) => {
+      if (e.target.closest && e.target.closest(".kanban-card")) return;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData(BOARD_COL_DRAG_TYPE, col.id);
+      e.dataTransfer.setData("text/plain", col.id);
+      colEl.classList.add("dragging");
+    });
+    colEl.addEventListener("dragend", () => {
+      colEl.classList.remove("dragging");
+      document.querySelectorAll(".board-column.drop-before, .board-column.drop-after")
+        .forEach((el) => el.classList.remove("drop-before", "drop-after"));
+    });
+    colEl.addEventListener("dragover", (e) => {
+      if (!Array.from(e.dataTransfer.types).includes(BOARD_COL_DRAG_TYPE)) return;
+      if (colEl.classList.contains("dragging")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = colEl.getBoundingClientRect();
+      const after = e.clientX > rect.left + rect.width / 2;
+      colEl.classList.remove(after ? "drop-before" : "drop-after");
+      colEl.classList.add(after ? "drop-after" : "drop-before");
+    });
+    colEl.addEventListener("dragleave", () => {
+      colEl.classList.remove("drop-before", "drop-after");
+    });
+    colEl.addEventListener("drop", (e) => {
+      if (!Array.from(e.dataTransfer.types).includes(BOARD_COL_DRAG_TYPE)) return;
+      e.preventDefault();
+      colEl.classList.remove("drop-before", "drop-after");
+      const srcId = e.dataTransfer.getData(BOARD_COL_DRAG_TYPE);
+      if (!srcId || srcId === col.id) return;
+      const rect = colEl.getBoundingClientRect();
+      const after = e.clientX > rect.left + rect.width / 2;
+      reorderBoardColumn(srcId, col.id, after);
+    });
+  }
+
+  function deleteColumn(id) {
+    const cols = scopedColumns();
+    if (cols.length <= 1) {
+      alert("You need at least one column.");
+      return;
+    }
+    if (!confirm("Delete this column? Its notes will move to the first column.")) return;
+    const remaining = cols.filter((c) => c.id !== id);
+    setScopedColumns(remaining);
+    const firstId = remaining[0].id;
+    state.notes.forEach((n) => {
+      if (n.columnId === id) n.columnId = firstId;
+    });
+    save();
+    renderBoard();
   }
 
   // A note ticked "Hide from Board & Table" in the list stays out of both
@@ -17013,24 +17077,58 @@
 
   function updateShowHiddenButtons() {
     const count = state.notes.filter((n) => n.hidden).length;
-    for (const id of ["table-show-hidden-btn", "tasks-show-hidden-btn"]) {
+    for (const id of ["board-show-hidden-btn", "tasks-show-hidden-btn"]) {
       const btn = document.getElementById(id);
       if (!btn) continue;
       btn.textContent = count ? `\u{1F441} Hidden: ${count}` : "\u{1F441} Hidden";
       btn.classList.toggle("active", !!state.showHiddenNotes);
       btn.setAttribute("aria-pressed", state.showHiddenNotes ? "true" : "false");
       btn.title = state.showHiddenNotes
-        ? "Showing notes marked as hidden from the Table (and their tasks). Click to hide them again."
-        : "Show notes marked as hidden from the Table (and their tasks)";
+        ? "Showing notes marked as hidden from the Board (and their tasks). Click to hide them again."
+        : "Show notes marked as hidden from the Board (and their tasks)";
     }
   }
 
   function toggleShowHiddenNotes() {
     state.showHiddenNotes = !state.showHiddenNotes;
     save();
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     else if (state.view === "tasks") renderTasks();
     else updateShowHiddenButtons();
+  }
+
+  function getSwimlaneColumn() {
+    if (!state.boardSwimlaneField) return null;
+    return state.tableColumns.find((c) => c.id === state.boardSwimlaneField) || null;
+  }
+
+  function computeSwimlaneValues(col) {
+    const set = new Set();
+    for (const n of state.notes) {
+      if (isNoteHiddenFromViews(n)) continue;
+      const v = (n.tableCells && n.tableCells[col.id]) || "";
+      set.add(v);
+    }
+    if (set.size === 0) set.add("");
+    const arr = [...set];
+    arr.sort((a, b) => {
+      if (!a && b) return 1;
+      if (a && !b) return -1;
+      return a.localeCompare(b);
+    });
+    return arr;
+  }
+
+  function populateSwimlaneSelect() {
+    const sel = document.getElementById("board-swimlane-select");
+    if (!sel) return;
+    const current = state.boardSwimlaneField || "";
+    sel.innerHTML = "";
+    sel.appendChild(new Option("None", ""));
+    for (const c of state.tableColumns) {
+      sel.appendChild(new Option(c.name, c.id));
+    }
+    sel.value = state.tableColumns.some((c) => c.id === current) ? current : "";
   }
 
   function matchesTagFilter(note, filterKey) {
@@ -17190,6 +17288,16 @@
     return columnsForFolder(scopeFolderId());
   }
 
+  function setScopedColumns(arr) {
+    const fid = scopeFolderId();
+    if (fid) {
+      const folder = state.folders.find((f) => f.id === fid);
+      if (folder) folder.columns = arr;
+    } else {
+      state.columns = arr;
+    }
+  }
+
   // Board and Table colours are per folder tab, like the columns. A folder
   // keeps its own in `folder.viewColors`; the All tab's colours live in state
   // and are what a folder shows until it is given colours of its own, so
@@ -17277,7 +17385,7 @@
 
   // Re-render whichever view is currently active (used after a folder change).
   function refreshActiveView() {
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     else if (state.view === "tasks") renderTasks();
     else render();
   }
@@ -17668,6 +17776,161 @@
     return select;
   }
 
+  function buildKanbanColumn(col, firstColId, swimlaneCol, laneValue) {
+    const colEl = document.createElement("div");
+    colEl.className = "board-column";
+    colEl.dataset.colId = col.id;
+    colEl.innerHTML = `
+      <div class="column-header">
+        <span class="column-drag" title="Drag to reorder column">⋮⋮</span>
+        <span class="column-name" contenteditable="true" spellcheck="false"></span>
+        <span class="column-count"></span>
+        <button class="column-delete" title="Delete column">×</button>
+      </div>
+      <div class="column-notes"></div>
+      <button class="column-add">+ Add note</button>
+    `;
+    const nameEl = colEl.querySelector(".column-name");
+    nameEl.draggable = false;
+    nameEl.textContent = col.name;
+    nameEl.addEventListener("mousedown", (e) => e.stopPropagation());
+    nameEl.addEventListener("focus", () => { colEl.draggable = false; });
+    nameEl.addEventListener("blur", () => {
+      colEl.draggable = true;
+      const v = nameEl.textContent.trim();
+      if (v) renameColumn(col.id, v);
+      else nameEl.textContent = col.name;
+    });
+    nameEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
+      if (e.key === "Escape") { nameEl.textContent = col.name; nameEl.blur(); }
+    });
+    colEl.querySelector(".column-delete").addEventListener("click", () => deleteColumn(col.id));
+    colEl.querySelector(".column-add").addEventListener("click", () => createNote(col.id));
+    attachBoardColumnDragHandlers(colEl, col);
+
+    const notesEl = colEl.querySelector(".column-notes");
+    setupNoteDnd(notesEl, ".kanban-card", (id, beforeId) => {
+      reorderNote(id, beforeId, col.id);
+      renderBoard();
+    });
+
+    const scopedColIds = new Set(scopedColumns().map((c) => c.id));
+    const colNotes = state.notes.filter((n) => {
+      if (isNoteHiddenFromViews(n)) return false;
+      // Notes whose status isn't among the current scope's columns (e.g. mixed
+      // folders under "All") fall into the first column.
+      const effectiveCol = scopedColIds.has(n.columnId) ? n.columnId : firstColId;
+      if (effectiveCol !== col.id) return false;
+      if (swimlaneCol) {
+        const v = (n.tableCells && n.tableCells[swimlaneCol.id]) || "";
+        if (v !== laneValue) return false;
+      }
+      if (!matchesTagFilter(n, "boardTagFilter")) return false;
+      if (!matchesFolderFilter(n)) return false;
+      return true;
+    });
+    colEl.querySelector(".column-count").textContent = colNotes.length;
+
+    for (const note of colNotes) {
+      const card = document.createElement("div");
+      card.className = "kanban-card" + (note.hidden ? " card-hidden-note" : "");
+      card.draggable = true;
+      card.dataset.noteId = note.id;
+      card.innerHTML = `
+        <div class="card-title"></div>
+        <div class="card-preview"></div>
+        <div class="card-date"></div>
+      `;
+      card.querySelector(".card-title").textContent = note.title || "Untitled";
+      const preview = getPlainText(note.content).split("\n").find((l) => l.trim()) || "Empty";
+      card.querySelector(".card-preview").textContent = preview;
+      card.querySelector(".card-date").textContent = formatDate(note.updated);
+      const cardTags = getNoteTags(note);
+      if (cardTags.length > 0) {
+        const wrap = document.createElement("div");
+        wrap.className = "card-tags";
+        for (const tag of cardTags) {
+          const pill = document.createElement("span");
+          pill.className = "card-tag";
+          pill.style.background = tag.color;
+          pill.textContent = tag.name;
+          wrap.appendChild(pill);
+        }
+        card.prepend(wrap);
+      }
+      card.addEventListener("click", () => {
+        state.activeId = note.id;
+        save();
+        openNoteModal();
+      });
+      card.appendChild(makeMoveSelect(scopedColumns(), col.id, (id) => {
+        note.columnId = id;
+        note.updated = Date.now();
+        save();
+        renderBoard();
+      }));
+      notesEl.appendChild(card);
+    }
+
+    return colEl;
+  }
+
+  function renderBoard() {
+    const board = document.getElementById("board-columns");
+    if (!board) return;
+    board.innerHTML = "";
+    populateSwimlaneSelect();
+    updateShowHiddenButtons();
+    updateTagFilterButton("board-tag-filter-btn", "boardTagFilter");
+    const boardCols = scopedColumns();
+    const firstColId = boardCols[0]?.id || null;
+    const swimlaneCol = getSwimlaneColumn();
+
+    if (!swimlaneCol) {
+      board.classList.remove("has-swimlanes");
+      for (const col of boardCols) {
+        board.appendChild(buildKanbanColumn(col, firstColId, null, null));
+      }
+    } else {
+      board.classList.add("has-swimlanes");
+      const laneValues = computeSwimlaneValues(swimlaneCol);
+      for (const laneValue of laneValues) {
+        const swEl = document.createElement("div");
+        swEl.className = "swimlane";
+        const header = document.createElement("div");
+        header.className = "swimlane-header";
+        header.textContent = `${swimlaneCol.name}: ${laneValue || "(none)"}`;
+        swEl.appendChild(header);
+        const body = document.createElement("div");
+        body.className = "swimlane-body";
+        for (const col of boardCols) {
+          body.appendChild(buildKanbanColumn(col, firstColId, swimlaneCol, laneValue));
+        }
+        swEl.appendChild(body);
+        board.appendChild(swEl);
+      }
+    }
+
+    const addBtn = document.createElement("button");
+    addBtn.className = "add-column-plus";
+    addBtn.textContent = "+ Add column";
+    addBtn.addEventListener("click", addColumn);
+    board.appendChild(addBtn);
+
+    applyBoardColors();
+  }
+
+  function applyBoardColors() {
+    const bgEl = document.querySelector("#board-area .board-columns");
+    const boardBg = getViewColor("boardBg");
+    const columnsBg = getViewColor("columnsBg");
+    if (bgEl) bgEl.style.background = boardBg || "";
+    document.querySelectorAll("#board-area .board-column").forEach((el) => {
+      el.style.background = columnsBg || "";
+    });
+  }
+
   function applyTasksBoardColors() {
     const bgEl = document.getElementById("tasks-board");
     if (bgEl) bgEl.style.background = state.tasksBoardBg || "";
@@ -17677,6 +17940,20 @@
   }
 
   const columnsColorPopupHandles = {};
+
+  function openBoardColorPopup(anchor) {
+    openColumnsColorPopup(anchor, {
+      popupId: "board-color-popup",
+      areaSelector: "#board-area .board-columns",
+      columnSelector: "#board-area .board-column",
+      bgKey: "boardBg",
+      columnsKey: "columnsBg",
+      get: getViewColor,
+      set: setViewColor,
+      scopeHtml: viewColorScopeHtml,
+      apply: applyBoardColors,
+    });
+  }
 
   function openTasksColorPopup(anchor) {
     openColumnsColorPopup(anchor, {
@@ -19063,162 +19340,6 @@ th{background:#eee;text-align:left;font-weight:600}
     }
   }
 
-  // ---- Minimal XLSX writer (no external libraries) ----------------------
-  const XLSX_CRC_TABLE = (() => {
-    const t = new Uint32Array(256);
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-      t[n] = c >>> 0;
-    }
-    return t;
-  })();
-  function xlsxCrc32(bytes) {
-    let c = 0xFFFFFFFF;
-    for (let i = 0; i < bytes.length; i++) c = XLSX_CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-    return (c ^ 0xFFFFFFFF) >>> 0;
-  }
-  // Build a ZIP archive (store / no compression) from [{name, data:Uint8Array}].
-  function zipStore(files) {
-    const enc = new TextEncoder();
-    const u16 = (n) => [n & 0xFF, (n >>> 8) & 0xFF];
-    const u32 = (n) => [n & 0xFF, (n >>> 8) & 0xFF, (n >>> 16) & 0xFF, (n >>> 24) & 0xFF];
-    const parts = [];
-    const central = [];
-    let offset = 0;
-    for (const f of files) {
-      const nameBytes = enc.encode(f.name);
-      const crc = xlsxCrc32(f.data);
-      const size = f.data.length;
-      const local = new Uint8Array([].concat(
-        u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0),
-        u32(crc), u32(size), u32(size), u16(nameBytes.length), u16(0)
-      ));
-      parts.push(local, nameBytes, f.data);
-      const cen = new Uint8Array([].concat(
-        u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
-        u32(crc), u32(size), u32(size), u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0),
-        u32(0), u32(offset)
-      ));
-      central.push(cen, nameBytes);
-      offset += local.length + nameBytes.length + size;
-    }
-    const centralStart = offset;
-    let centralSize = 0;
-    for (const c of central) centralSize += c.length;
-    const entryCount = files.length;
-    const eocd = new Uint8Array([].concat(
-      u32(0x06054b50), u16(0), u16(0), u16(entryCount), u16(entryCount),
-      u32(centralSize), u32(centralStart), u16(0)
-    ));
-    const all = [...parts, ...central, eocd];
-    let total = 0;
-    for (const a of all) total += a.length;
-    const out = new Uint8Array(total);
-    let p = 0;
-    for (const a of all) { out.set(a, p); p += a.length; }
-    return out;
-  }
-  function xlsxXmlEscape(s) {
-    return String(s)
-      .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]))
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
-  }
-  function xlsxColLetter(n) {
-    let s = "";
-    n += 1;
-    while (n > 0) {
-      const r = (n - 1) % 26;
-      s = String.fromCharCode(65 + r) + s;
-      n = Math.floor((n - 1) / 26);
-    }
-    return s;
-  }
-  function xlsxRow(rowNum, cells) {
-    let s = `<row r="${rowNum}">`;
-    cells.forEach((cell, c) => {
-      const ref = xlsxColLetter(c) + rowNum;
-      if (cell.num) {
-        s += `<c r="${ref}"><v>${cell.v}</v></c>`;
-      } else {
-        const v = cell.v == null ? "" : String(cell.v);
-        if (v === "") s += `<c r="${ref}"/>`;
-        else s += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xlsxXmlEscape(v)}</t></is></c>`;
-      }
-    });
-    return s + `</row>`;
-  }
-  function buildXlsxBlob(headers, rows, sheetName) {
-    const enc = new TextEncoder();
-    let sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
-    sheet += xlsxRow(1, headers.map((h) => ({ v: h, num: false })));
-    rows.forEach((cells, i) => { sheet += xlsxRow(i + 2, cells); });
-    sheet += '</sheetData></worksheet>';
-    const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
-      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-      '<Default Extension="xml" ContentType="application/xml"/>' +
-      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-      '</Types>';
-    const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
-      '</Relationships>';
-    const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      '<sheets><sheet name="' + xlsxXmlEscape(sheetName || "Table") + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
-    const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
-      '</Relationships>';
-    const files = [
-      { name: "[Content_Types].xml", data: enc.encode(contentTypes) },
-      { name: "_rels/.rels", data: enc.encode(rels) },
-      { name: "xl/workbook.xml", data: enc.encode(workbook) },
-      { name: "xl/_rels/workbook.xml.rels", data: enc.encode(wbRels) },
-      { name: "xl/worksheets/sheet1.xml", data: enc.encode(sheet) },
-    ];
-    return new Blob([zipStore(files)], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-  }
-
-  // Export the currently visible table rows (respecting search, filters, folder
-  // scope, and sort) to a real .xlsx workbook.
-  function exportTableToExcel() {
-    const q = state.search.trim();
-    const filtered = state.notes.filter(
-      (n) => !isNoteHiddenFromViews(n) && matchesSearch(n, q) && matchesTableFilters(n) && matchesTagFilter(n, "tableTagFilter") && matchesFolderFilter(n)
-    );
-    const visible = applyTableSort(filtered);
-    if (!visible.length) { alert("There are no rows to export."); return; }
-    // The sheet mirrors the table on screen, so hidden columns stay out.
-    const showStatus = !isTableColumnHidden("status");
-    const shownColumns = visibleTableColumns();
-    const headers = ["Title", ...(showStatus ? ["Status"] : []), ...shownColumns.map((c) => c.name)];
-    const rows = visible.map((note) => {
-      const cells = [{ v: note.title || "Untitled", num: false }];
-      if (showStatus) {
-        const kc = columnsForNote(note).find((c) => c.id === note.columnId);
-        cells.push({ v: kc ? kc.name : "", num: false });
-      }
-      for (const col of shownColumns) {
-        const raw = (note.tableCells && note.tableCells[col.id]) || "";
-        const isNum = col.type === "numeric" && raw !== "" && Number.isFinite(Number(raw));
-        const text = cellToText(col, raw);
-        cells.push({ v: isNum ? Number(raw) : text, num: isNum });
-      }
-      return cells;
-    });
-    const scopeName = (state.folderFilter && state.folderFilter !== FOLDER_UNFILED_TOKEN)
-      ? ((state.folders.find((f) => f.id === state.folderFilter) || {}).name || "table")
-      : (state.folderFilter === FOLDER_UNFILED_TOKEN ? "unfiled" : "table");
-    const safe = String(scopeName).replace(/[^\w.-]+/g, "_").slice(0, 40) || "table";
-    downloadBlob(buildXlsxBlob(headers, rows), `notepad-${safe}.xlsx`);
-  }
-
   // ---------------------------------------------------------------------------
   // Board and Table → PowerPoint
   //
@@ -19258,10 +19379,6 @@ th{background:#eee;text-align:left;font-weight:600}
     return t.length > max ? t.slice(0, max - 1) + "…" : t;
   };
   const pptxLines = (text, cpl) => String(text || "").split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / Math.max(1, cpl))), 0);
-  const pptxNoteStatus = (n) => {
-    const kc = columnsForNote(n).find((c) => c.id === n.columnId);
-    return kc ? kc.name : "";
-  };
 
   // A card as it sits on the board: title, tags and the first line of the note.
   function pptxCardRuns(note, cpl) {
@@ -19480,136 +19597,40 @@ th{background:#eee;text-align:left;font-weight:600}
     return true;
   }
 
-  // The table as it is on screen: the visible columns, the filtered and sorted
-  // rows, row colours kept, the header repeated on every slide.
-  async function exportTableToPptx() {
-    const rows = viewTableRows();
-    if (!rows.length) { alert("There are no rows to export."); return false; }
-    const { filters, sort, shownColumns, showStatus } = describeTableSettings();
-    const view = activeTableView();
-    const deckTitle = `Table · ${viewScopeName()}${view ? ` · ${view.name}` : ""}`;
+  async function exportBoardToPptx() {
+    const groups = viewBoardColumns();
+    if (!groups.length) { alert("There are no columns to export."); return false; }
+    const deckTitle = `Board · ${viewScopeName()}`;
     const pptx = await viewPptxStart(deckTitle);
     if (!pptx) return false;
-    const rowsLabel = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
-
-    // The first slide is the table as it is on screen: the visible columns,
-    // the rows in their order, row colours kept. Rows that don't fit carry on
-    // to further slides with the header repeated.
-    const headers = ["Title"].concat(showStatus ? ["Status"] : [], shownColumns.map((c) => c.name));
-    const cellsOf = (note) => {
-      const cells = [pptxCut(note.title || "Untitled", 160)];
-      if (showStatus) cells.push(pptxNoteStatus(note));
-      for (const col of shownColumns) cells.push(pptxCut(cellToText(col, note.tableCells && note.tableCells[col.id]), 160));
-      return cells;
-    };
-    const grid = rows.map(cellsOf);
-    const colW = pptxColWidths([headers, ...grid].map((r) => r.map((t) => ({ text: t }))), headers.length, PPT.cw);
-    const cplCol = colW.map((w) => pptxCharsPerLine(w - 0.12, PPT.tableSize));
-    const gridLineH = ptToIn(PPT.tableSize * 1.2);
-    const gridRowH = (cells) => Math.max(...cells.map((t, i) => pptxLines(t, cplCol[i]))) * gridLineH + 0.12;
-    const headerRow = headers.map((h) => ({ text: h, options: { bold: true, fill: { color: PPT.tableFill }, color: PPT.ink } }));
-    const headerH = gridRowH(headers);
-    const gridSub = `${rowsLabel}${sort ? ` · sorted by ${sort}` : ""} · ${new Date().toLocaleDateString()}`;
-    let gi = 0;
-    let gridCont = false;
-    while (gi < rows.length) {
-      const cur = pptxNewSlide(pptx, { title: deckTitle, sub: gridSub }, gridCont);
-      if (!gridCont && filters.length) {
-        cur.slide.addText("Filters: " + filters.join("; "), { x: PPT.x, y: cur.y, w: PPT.cw, h: 0.3, fontSize: 10, color: PPT.muted, fontFace: PPT.fontFace, valign: "middle", margin: 0, fit: "shrink" });
-        cur.y += 0.34;
+    const cards = groups.reduce((a, g) => a + g.notes.length, 0);
+    const swimlane = getSwimlaneColumn();
+    const details = describeBoardSettings();
+    pptxCoverSlide(pptx, deckTitle, `${cards} card${cards === 1 ? "" : "s"} in ${scopedColumns().length} column${scopedColumns().length === 1 ? "" : "s"} · ${new Date().toLocaleDateString()}`, details.length ? ["Exported with: " + details.join("; ")] : []);
+    if (!swimlane) {
+      pptxAddBoardGrid(pptx, groups, { title: deckTitle, sub: "" });
+      for (const g of groups) pptxAddBoardColumnSlides(pptx, g, "");
+    } else {
+      const lanes = [];
+      for (const g of groups) {
+        let lane = lanes.find((l) => l.value === g.lane.value);
+        if (!lane) { lane = { value: g.lane.value, groups: [] }; lanes.push(lane); }
+        lane.groups.push(g);
       }
-      const tableRows = [headerRow];
-      const heights = [headerH];
-      let y = cur.y + headerH;
-      while (gi < rows.length) {
-        const h = gridRowH(grid[gi]);
-        if (tableRows.length > 1 && y + h > PPT.bodyBottom) break;
-        const fill = pptxColor(rows[gi].rowBg);
-        tableRows.push(grid[gi].map((t, c) => ({
-          text: t,
-          options: Object.assign({ valign: "top" }, c === 0 ? { bold: true } : {}, fill ? { fill: { color: fill } } : {}),
-        })));
-        heights.push(h);
-        y += h;
-        gi++;
+      for (const lane of lanes) {
+        const laneLabel = `${swimlane.name}: ${lane.value || "(none)"}`;
+        pptxAddBoardGrid(pptx, lane.groups, { title: deckTitle, sub: laneLabel });
+        for (const g of lane.groups) pptxAddBoardColumnSlides(pptx, g, laneLabel);
       }
-      cur.slide.addTable(tableRows, {
-        x: PPT.x, y: cur.y, w: PPT.cw, colW, rowH: heights,
-        fontFace: PPT.fontFace, fontSize: PPT.tableSize, color: PPT.ink,
-        border: { type: "solid", pt: 0.75, color: "BBBBBB" }, margin: 0.06, autoPage: false,
-      });
-      gridCont = true;
     }
-
-    // Then one block per row: the note's title, then every visible column on
-    // its own line, so a row reads top to bottom rather than across a grid.
-    const fieldsOf = (note) => {
-      const list = [];
-      if (showStatus) list.push(["Status", pptxNoteStatus(note)]);
-      for (const col of shownColumns) list.push([col.name, pptxCut(cellToText(col, note.tableCells && note.tableCells[col.id]), 300)]);
-      return list;
-    };
-    const cplTitle = pptxCharsPerLine(PPT.cw - 0.3, 13);
-    const cplField = pptxCharsPerLine(PPT.cw - 0.6, 11);
-    const titleH = ptToIn(13 * 1.25);
-    const lineH = ptToIn(11 * 1.25);
-    const blocks = rows.map((note) => {
-      const list = fieldsOf(note);
-      const title = pptxCut(note.title || "Untitled", 200);
-      const h = pptxLines(title, cplTitle) * titleH
-        + list.reduce((sum, [name, value]) => sum + pptxLines(`${name}: ${value || "—"}`, cplField), 0) * lineH
-        + 0.14;
-      return { note, title, list, h };
-    });
-
-    // Deal the blocks onto slides first, so each slide's header can say which
-    // rows it holds.
-    const pages = [];
-    let page = [];
-    let y = PPT.bodyTop;
-    for (const blk of blocks) {
-      if (page.length && y + blk.h > PPT.bodyBottom) { pages.push(page); page = []; y = PPT.bodyTop; }
-      page.push(blk);
-      y += blk.h + 0.08;
-    }
-    if (page.length) pages.push(page);
-
-    let done = 0;
-    pages.forEach((pg, pi) => {
-      const first = done + 1;
-      done += pg.length;
-      const sub = rows.length === 1 ? "1 row" : `rows ${first}–${done} of ${rows.length}`;
-      const cur = pptxNewSlide(pptx, { title: deckTitle, sub }, pi > 0);
-      for (const blk of pg) {
-        const runs = [{ text: blk.title, options: { bold: true, fontSize: 13, color: PPT.ink, breakLine: blk.list.length > 0 } }];
-        blk.list.forEach(([name, value], i) => {
-          runs.push({ text: `${name}: `, options: { bold: true, fontSize: 11, color: PPT.muted, indentLevel: 1 } });
-          runs.push({ text: value || "—", options: { fontSize: 11, color: PPT.ink, breakLine: i < blk.list.length - 1 } });
-        });
-        const fill = pptxColor(blk.note.rowBg);
-        cur.slide.addText(runs, Object.assign(
-          { x: PPT.x, y: cur.y, w: PPT.cw, h: blk.h, fontFace: PPT.fontFace, valign: "top", margin: 0.04, fit: "shrink" },
-          fill ? { fill: { color: fill } } : {}
-        ));
-        cur.y += blk.h + 0.08;
-      }
-    });
     const blob = await pptxTidyBlob(await pptx.write({ outputType: "blob" }));
-    downloadBlob(blob, viewExportFilename("table"));
+    downloadBlob(blob, viewExportFilename("board"));
     return true;
   }
 
   // Text fields are always rich text now; a column saved with the old plain
   // "text" type is converted by migratePlainTextColumns when it loads.
   const TABLE_COLUMN_TYPES = ["richtext", "numeric", "date", "dropdown", "icon", "link"];
-  const COLUMN_TYPE_LABELS = {
-    richtext: "Rich Text",
-    numeric: "Numeric",
-    date: "Date",
-    dropdown: "Dropdown",
-    icon: "Icon (pick an emoji)",
-    link: "Link (one or more)",
-  };
 
   // An icon column is a dropdown whose choices are emojis, so anything that
   // treats a cell as one of a fixed set of options handles both the same way.
@@ -19835,31 +19856,6 @@ th{background:#eee;text-align:left;font-weight:600}
     };
   }
 
-  function addTableColumn() {
-    openColumnEditor(null, (spec) => {
-      state.tableColumns.push(normalizeTableColumn({
-        id: uid(),
-        name: spec.name,
-        type: spec.type,
-        options: spec.options,
-      }));
-      save();
-      renderTable();
-    });
-  }
-
-  function editTableColumn(colId) {
-    const col = state.tableColumns.find((c) => c.id === colId);
-    if (!col) return;
-    openColumnEditor(col, (spec) => {
-      col.name = spec.name;
-      col.type = spec.type;
-      col.options = spec.options.slice();
-      save();
-      renderTable();
-    });
-  }
-
   // The emoji chooser an Icon column and an Icon field share: chips that drag
   // into order and can be removed, a Pick button opening the emoji picker, and
   // a box to paste an emoji the picker doesn't list. Built inside `host`.
@@ -19948,114 +19944,6 @@ th{background:#eee;text-align:left;font-weight:600}
     };
   }
 
-  function openColumnEditor(existing, onSave, opts) {
-    const backdrop = document.getElementById("column-editor-backdrop");
-    if (!backdrop) return;
-    const allowedTypes = (opts && Array.isArray(opts.types) && opts.types.length)
-      ? opts.types : TABLE_COLUMN_TYPES;
-    const titleEl = backdrop.querySelector(".col-edit-title");
-    const nameInput = backdrop.querySelector(".col-edit-name");
-    const typeSelect = backdrop.querySelector(".col-edit-type");
-    const optsWrap = backdrop.querySelector(".col-edit-options-wrap");
-    const optsTextarea = backdrop.querySelector(".col-edit-options");
-    const iconsWrap = backdrop.querySelector(".col-edit-icons-wrap");
-    const iconsHost = backdrop.querySelector(".col-edit-icons-host");
-    const saveBtn = backdrop.querySelector(".col-edit-save");
-    const cancelBtn = backdrop.querySelector(".col-edit-cancel");
-
-    typeSelect.innerHTML = "";
-    for (const t of allowedTypes) {
-      typeSelect.appendChild(new Option(COLUMN_TYPE_LABELS[t] || t, t));
-    }
-
-    titleEl.textContent = existing ? "Edit column" : "Add column";
-    nameInput.value = existing ? existing.name : "";
-    typeSelect.value = existing && allowedTypes.includes(existing.type) ? existing.type : allowedTypes[0];
-    const existingOptions = existing && Array.isArray(existing.options) ? existing.options : [];
-    optsTextarea.value = existing && existing.type !== "icon" ? existingOptions.join("\n") : "";
-
-    // The emojis an icon column offers; the chooser is mounted once the Icon
-    // type is picked, so the other types don't pay for it.
-    const initialIcons = existing && existing.type === "icon" ? existingOptions.slice() : [];
-    let chooser = null;
-
-    function refresh() {
-      optsWrap.hidden = typeSelect.value !== "dropdown";
-      iconsWrap.hidden = typeSelect.value !== "icon";
-      if (!iconsWrap.hidden && !chooser) chooser = mountEmojiChooser(iconsHost, initialIcons);
-    }
-    refresh();
-    function close() {
-      backdrop.hidden = true;
-      if (chooser) { chooser.destroy(); chooser = null; }
-      typeSelect.removeEventListener("change", refresh);
-      saveBtn.removeEventListener("click", commit);
-      cancelBtn.removeEventListener("click", close);
-      backdrop.removeEventListener("click", onBackdrop);
-      document.removeEventListener("keydown", onKey);
-    }
-    function commit() {
-      const name = nameInput.value.trim();
-      if (!name) { nameInput.focus(); return; }
-      const type = allowedTypes.includes(typeSelect.value) ? typeSelect.value : allowedTypes[0];
-      let options = [];
-      if (type === "dropdown") {
-        options = optsTextarea.value
-          .split("\n").map((s) => s.trim()).filter((s) => s.length);
-      } else if (type === "icon") {
-        options = chooser ? chooser.getIcons() : initialIcons.slice();
-      }
-      close();
-      onSave({ name, type, options });
-    }
-    function onKey(e) {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
-      else if (e.key === "Enter" && e.target !== optsTextarea) { e.preventDefault(); commit(); }
-    }
-    function onBackdrop(e) { if (e.target === backdrop) close(); }
-
-    typeSelect.addEventListener("change", refresh);
-    saveBtn.addEventListener("click", commit);
-    cancelBtn.addEventListener("click", close);
-    backdrop.addEventListener("click", onBackdrop);
-    document.addEventListener("keydown", onKey);
-
-    backdrop.hidden = false;
-    setTimeout(() => { nameInput.focus(); nameInput.select(); }, 0);
-  }
-
-  function renameTableColumn(id, name) {
-    const col = state.tableColumns.find((c) => c.id === id);
-    if (!col) return;
-    const trimmed = (name || "").trim();
-    if (!trimmed) return;
-    col.name = trimmed;
-    save();
-  }
-
-  function deleteUserTableColumn(id) {
-    const col = state.tableColumns.find((c) => c.id === id);
-    if (!col) return;
-    if (!confirm(`Delete column "${col.name}"? Values in that column will be lost.`)) return;
-    state.tableColumns = state.tableColumns.filter((c) => c.id !== id);
-    for (const n of state.notes) {
-      if (n.tableCells && id in n.tableCells) delete n.tableCells[id];
-    }
-    if (state.tableColumnWidths && id in state.tableColumnWidths) {
-      delete state.tableColumnWidths[id];
-    }
-    if (Array.isArray(state.tableHiddenColumns)) {
-      state.tableHiddenColumns = state.tableHiddenColumns.filter((x) => x !== id);
-    }
-    for (const view of state.tableViews || []) {
-      if (view.filters && id in view.filters) delete view.filters[id];
-      view.hiddenColumns = (view.hiddenColumns || []).filter((x) => x !== id);
-      if (view.sort && view.sort.columnId === id) view.sort = null;
-    }
-    save();
-    renderTable();
-  }
-
   function setNoteTableCell(noteId, columnId, value) {
     const note = state.notes.find((n) => n.id === noteId);
     if (!note) return;
@@ -20066,167 +19954,13 @@ th{background:#eee;text-align:left;font-weight:600}
     save();
   }
 
-  function reorderTableColumn(srcId, targetId, placeAfter) {
-    if (!srcId || srcId === targetId) return;
-    const arr = state.tableColumns;
-    const srcIdx = arr.findIndex((c) => c.id === srcId);
-    if (srcIdx === -1) return;
-    const [moved] = arr.splice(srcIdx, 1);
-    let targetIdx = arr.findIndex((c) => c.id === targetId);
-    if (targetIdx === -1) {
-      arr.splice(srcIdx, 0, moved);
-      return;
-    }
-    if (placeAfter) targetIdx += 1;
-    arr.splice(targetIdx, 0, moved);
-    save();
-    renderTable();
-  }
-
-  function cycleSort(columnId) {
-    const cur = state.tableSort;
-    if (!cur || cur.columnId !== columnId) {
-      state.tableSort = { columnId, dir: "asc" };
-    } else if (cur.dir === "asc") {
-      state.tableSort = { columnId, dir: "desc" };
-    } else {
-      state.tableSort = null;
-    }
-    save();
-    renderTable();
-  }
-
-  function sortGlyph(columnId) {
-    const s = state.tableSort;
-    if (!s || s.columnId !== columnId) return "↕";
-    return s.dir === "asc" ? "▲" : "▼";
-  }
-
-  function setTableFilter(key, value) {
-    if (!state.tableFilters) state.tableFilters = {};
-    const v = (value == null ? "" : String(value)).trim();
-    if (v) state.tableFilters[key] = v;
-    else delete state.tableFilters[key];
-    save();
-  }
-
-  // The status column filter is multi-select: an array of columnIds to show.
-  // Empty/absent means show all. Legacy saves may hold a single string.
-  function getStatusFilterList() {
-    const s = state.tableFilters && state.tableFilters.status;
-    if (!s) return [];
-    const list = Array.isArray(s) ? s : [s];
-    return list.filter((id) => id === "" || scopedColumns().some((c) => c.id === id));
-  }
-
-  function setStatusFilterList(list) {
-    if (!state.tableFilters) state.tableFilters = {};
-    if (list && list.length) state.tableFilters.status = list.slice();
-    else delete state.tableFilters.status;
-    save();
-  }
-
-  function updateStatusFilterButton(btn) {
-    if (!btn) return;
-    const list = getStatusFilterList();
-    if (!list.length) {
-      btn.textContent = "All";
-      btn.classList.remove("active");
-      btn.title = "Filter by status";
-    } else {
-      btn.textContent = list.length === 1 ? "1 status" : `${list.length} statuses`;
-      btn.classList.add("active");
-      btn.title = "Filter by status (click to change)";
-    }
-  }
-
-  let statusFilterPopupHandle = null;
-  // The Table's status filter by default; the Timeline passes its own
-  // getter, setter and refresh so the same popup drives its filter too.
-  function openStatusFilterPopup(anchor, opts) {
-    if (statusFilterPopupHandle) { statusFilterPopupHandle.close(); return; }
-    const getList = (opts && opts.get) || getStatusFilterList;
-    const setList = (opts && opts.set) || setStatusFilterList;
-    const changed = (opts && opts.onChange) || (() => { updateStatusFilterButton(anchor); renderTableBody(); });
-    const popup = document.createElement("div");
-    popup.className = "tag-popup";
-
-    function render() {
-      const selected = new Set(getList());
-      let html = `<div class="tag-popup-title">Show statuses</div>`;
-      html += `<button class="tag-option status-filter-clear" data-action="clear">
-        <span class="tag-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
-        <span class="tag-option-name">Show all</span>
-      </button>`;
-      html += `<div class="tag-list">`;
-      const filterCols = scopedColumns();
-      for (const kc of filterCols) {
-        const active = selected.has(kc.id) ? " active" : "";
-        html += `<button class="tag-option${active}" data-status-id="${kc.id}">
-          <span class="tag-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
-          <span class="tag-option-name"></span>
-          <span class="tag-check">${selected.has(kc.id) ? "✓" : ""}</span>
-        </button>`;
-      }
-      html += `</div>`;
-      popup.innerHTML = html;
-
-      const names = popup.querySelectorAll(".tag-list .tag-option-name");
-      filterCols.forEach((kc, i) => { if (names[i]) names[i].textContent = kc.name; });
-
-      popup.querySelectorAll(".tag-option").forEach((opt) => {
-        opt.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (opt.dataset.action === "clear") {
-            setList([]);
-          } else {
-            const id = opt.dataset.statusId;
-            const cur = new Set(getList());
-            if (cur.has(id)) cur.delete(id);
-            else cur.add(id);
-            setList(Array.from(cur));
-          }
-          render();
-          changed();
-        });
-      });
-    }
-
-    render();
-    document.body.appendChild(popup);
-    const rect = anchor.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    let left = rect.left;
-    if (left + popupRect.width > window.innerWidth - 8) left = window.innerWidth - popupRect.width - 8;
-    if (left < 8) left = 8;
-    popup.style.left = left + "px";
-    popup.style.top = (rect.bottom + 6) + "px";
-
-    function onOutside(e) {
-      if (popup.contains(e.target) || e.target === anchor) return;
-      close();
-    }
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    function close() {
-      popup.remove();
-      document.removeEventListener("mousedown", onOutside, true);
-      document.removeEventListener("keydown", onKey);
-      statusFilterPopupHandle = null;
-    }
-    document.addEventListener("mousedown", onOutside, true);
-    document.addEventListener("keydown", onKey);
-    statusFilterPopupHandle = { close };
-  }
-
   // One reset for every view. The search box and folder tabs are shared by
   // all views, and the tag filters of the board and table are cleared too
   // rather than only the current view's, so pressing Reset anywhere leaves
   // the whole notepad unfiltered — otherwise a filter set in one view keeps
   // hiding notes after a Reset in another.
   function resetAllFilters() {
-    state.tableFilters = {};
-    state.tableTagFilter = [];
-    state.tableActiveViewId = null;
+    state.boardTagFilter = [];
     state.tasksTagFilter = [];
     state.folderFilter = null;
     state.search = "";
@@ -20235,9 +19969,9 @@ th{background:#eee;text-align:left;font-weight:600}
     if (typeof hideSearchPopup === "function") hideSearchPopup();
     save();
     updateFolderTabsActive();
-    updateTagFilterButton("table-tag-filter-btn", "tableTagFilter");
+    updateTagFilterButton("board-tag-filter-btn", "boardTagFilter");
     updateTagFilterButton("tasks-tag-filter-btn", "tasksTagFilter");
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     else if (state.view === "tasks") renderTasks();
     else render();
   }
@@ -20284,262 +20018,6 @@ th{background:#eee;text-align:left;font-weight:600}
     };
   }
 
-  // The table as it stands right now, in the shape a view stores.
-  function captureTableViewSettings() {
-    return normalizeTableView({
-      id: "_",
-      name: "_",
-      filters: state.tableFilters || {},
-      tagFilter: state.tableTagFilter || [],
-      hiddenColumns: state.tableHiddenColumns || [],
-      sort: state.tableSort,
-      showTitleTags: state.tableShowTitleTags !== false,
-    });
-  }
-
-  // A stable string for "are these two set-ups the same", so a view can be
-  // marked as modified once the user changes anything after recalling it.
-  function tableViewSignature(v) {
-    const n = normalizeTableView({ ...v, id: "_", name: "_" });
-    if (!n) return "";
-    const filters = {};
-    for (const k of Object.keys(n.filters).sort()) {
-      filters[k] = k === "status" ? n.filters.status.slice().sort() : n.filters[k];
-    }
-    return JSON.stringify({
-      filters,
-      tagFilter: n.tagFilter.slice().sort(),
-      hiddenColumns: n.hiddenColumns.slice().sort(),
-      sort: n.sort,
-      showTitleTags: n.showTitleTags,
-    });
-  }
-
-  function activeTableView() {
-    if (!state.tableActiveViewId) return null;
-    return (state.tableViews || []).find((v) => v.id === state.tableActiveViewId) || null;
-  }
-
-  function applyTableView(view) {
-    const v = normalizeTableView(view);
-    if (!v) return;
-    state.tableFilters = JSON.parse(JSON.stringify(v.filters));
-    state.tableTagFilter = v.tagFilter.slice();
-    state.tableHiddenColumns = v.hiddenColumns.slice();
-    state.tableSort = v.sort ? { ...v.sort } : null;
-    state.tableShowTitleTags = v.showTitleTags;
-    state.tableActiveViewId = v.id;
-    save();
-    renderTable();
-  }
-
-  function saveTableViewAs(name) {
-    const view = normalizeTableView({ ...captureTableViewSettings(), id: uid(), name });
-    if (!view) return null;
-    if (!Array.isArray(state.tableViews)) state.tableViews = [];
-    state.tableViews.push(view);
-    state.tableActiveViewId = view.id;
-    save();
-    updateTableViewsButton();
-    return view;
-  }
-
-  function updateTableView(id) {
-    const idx = (state.tableViews || []).findIndex((v) => v.id === id);
-    if (idx < 0) return;
-    const cur = state.tableViews[idx];
-    state.tableViews[idx] = normalizeTableView({ ...captureTableViewSettings(), id: cur.id, name: cur.name });
-    state.tableActiveViewId = id;
-    save();
-    updateTableViewsButton();
-  }
-
-  function renameTableView(id, name) {
-    const view = (state.tableViews || []).find((v) => v.id === id);
-    const trimmed = (name || "").trim();
-    if (!view || !trimmed) return;
-    view.name = trimmed;
-    save();
-    updateTableViewsButton();
-  }
-
-  function deleteTableView(id) {
-    state.tableViews = (state.tableViews || []).filter((v) => v.id !== id);
-    if (state.tableActiveViewId === id) state.tableActiveViewId = null;
-    save();
-    updateTableViewsButton();
-  }
-
-  function updateTableViewsButton() {
-    const btn = document.getElementById("table-views-btn");
-    if (!btn) return;
-    const view = activeTableView();
-    if (!view) {
-      btn.textContent = "View: None";
-      btn.classList.remove("active");
-      btn.title = "Saved views: a named set of filters, sort and column visibility";
-      return;
-    }
-    const modified = tableViewSignature(view) !== tableViewSignature(captureTableViewSettings());
-    btn.textContent = `View: ${view.name}${modified ? " •" : ""}`;
-    btn.classList.add("active");
-    btn.title = modified
-      ? `Showing "${view.name}" with unsaved changes — open to update the view or pick another`
-      : `Showing the saved view "${view.name}"`;
-  }
-
-  // One popup serves both the Table and the Timeline. Each hands over the few
-  // functions that know its own views (list, capture, apply, save, …) and the
-  // popup does the listing, saving, updating, renaming and deleting.
-  let savedViewsPopupHandle = null;
-  function openSavedViewsPopup(anchor, api) {
-    if (savedViewsPopupHandle) { savedViewsPopupHandle.close(); return; }
-    const popup = document.createElement("div");
-    popup.className = `tag-popup ${api.popupClass}`;
-
-    function render() {
-      const views = api.views();
-      const active = api.active();
-      const currentSig = api.signature(api.capture());
-      popup.innerHTML = "";
-
-      const title = document.createElement("div");
-      title.className = "tag-popup-title";
-      title.textContent = "Saved views";
-      popup.appendChild(title);
-
-      if (!views.length) {
-        const empty = document.createElement("div");
-        empty.style.cssText = "padding:10px;color:var(--muted);font-size:12px";
-        empty.textContent = api.emptyText;
-        popup.appendChild(empty);
-      } else {
-        const list = document.createElement("div");
-        list.className = "tag-list";
-        for (const view of views) {
-          const isActive = active && active.id === view.id;
-          const modified = isActive && api.signature(view) !== currentSig;
-          const opt = document.createElement("button");
-          opt.type = "button";
-          opt.className = "tag-option" + (isActive ? " active" : "");
-          opt.innerHTML = `
-            <span class="tag-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
-            <span class="tag-option-name"></span>
-            <span class="tag-actions-inline">
-              <button type="button" class="upd" title="${api.updateTitle}">↻</button>
-              <button type="button" class="edit" title="Rename">✎</button>
-              <button type="button" class="del" title="Delete">×</button>
-            </span>
-            <span class="tag-check">${isActive ? (modified ? "•" : "✓") : ""}</span>
-          `;
-          opt.querySelector(".tag-option-name").textContent = view.name;
-          opt.title = modified ? `"${view.name}" (modified)` : view.name;
-          opt.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (e.target.closest(".tag-actions-inline")) return;
-            api.apply(view);
-            close();
-          });
-          opt.querySelector(".upd").addEventListener("click", (e) => {
-            e.stopPropagation();
-            api.update(view.id);
-            render();
-          });
-          opt.querySelector(".edit").addEventListener("click", (e) => {
-            e.stopPropagation();
-            const name = prompt("Rename view", view.name);
-            if (name === null) return;
-            api.rename(view.id, name);
-            render();
-          });
-          opt.querySelector(".del").addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (!confirm(api.deleteText(view))) return;
-            api.remove(view.id);
-            render();
-          });
-          list.appendChild(opt);
-        }
-        popup.appendChild(list);
-      }
-
-      popup.appendChild(document.createElement("hr"));
-
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "tag-new-btn";
-      addBtn.textContent = "+ Save current set-up as a view…";
-      addBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const name = prompt("Name this view", "");
-        if (name === null || !name.trim()) return;
-        api.saveAs(name);
-        render();
-      });
-      popup.appendChild(addBtn);
-
-      if (active) {
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "tag-new-btn";
-        clearBtn.textContent = api.leaveText;
-        clearBtn.title = api.leaveTitle;
-        clearBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          api.leave();
-          render();
-        });
-        popup.appendChild(clearBtn);
-      }
-    }
-
-    render();
-    document.body.appendChild(popup);
-    const rect = anchor.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    let left = rect.left;
-    if (left + popupRect.width > window.innerWidth - 8) left = window.innerWidth - popupRect.width - 8;
-    if (left < 8) left = 8;
-    popup.style.left = left + "px";
-    popup.style.top = (rect.bottom + 6) + "px";
-
-    function onOutside(e) {
-      if (popup.contains(e.target) || e.target === anchor) return;
-      close();
-    }
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    function close() {
-      popup.remove();
-      document.removeEventListener("mousedown", onOutside, true);
-      document.removeEventListener("keydown", onKey);
-      savedViewsPopupHandle = null;
-    }
-    document.addEventListener("mousedown", onOutside, true);
-    document.addEventListener("keydown", onKey);
-    savedViewsPopupHandle = { close };
-  }
-
-  function openTableViewsPopup(anchor) {
-    openSavedViewsPopup(anchor, {
-      popupClass: "table-views-popup",
-      views: () => state.tableViews || [],
-      active: activeTableView,
-      capture: captureTableViewSettings,
-      signature: tableViewSignature,
-      apply: applyTableView,
-      update: updateTableView,
-      rename: renameTableView,
-      remove: deleteTableView,
-      saveAs: saveTableViewAs,
-      leave: () => { state.tableActiveViewId = null; save(); updateTableViewsButton(); },
-      emptyText: "No saved views yet. Set up filters and columns, then save them as a view.",
-      updateTitle: "Update this view with the current filters and columns",
-      deleteText: (view) => `Delete the view "${view.name}"? The table itself is not changed.`,
-      leaveText: "Leave view (keep the table as it is)",
-      leaveTitle: "Stop tracking the saved view without changing any filter or column",
-    });
-  }
-
   // The desktop version's Timeline settings, checked as they are read so they
   // can be written back to notepad.json just as they were.
   function normalizeTimelineSort(s) {
@@ -20570,182 +20048,6 @@ th{background:#eee;text-align:left;font-weight:600}
   // column and every other id is a user column. Hiding is display only —
   // the column, its cells and its width survive untouched.
   // ---------------------------------------------------------------------------
-
-  function isTableColumnHidden(id) {
-    return Array.isArray(state.tableHiddenColumns) && state.tableHiddenColumns.includes(id);
-  }
-
-  function visibleTableColumns() {
-    return state.tableColumns.filter((c) => !isTableColumnHidden(c.id));
-  }
-
-  function setTableColumnHidden(id, hidden) {
-    const cur = new Set(Array.isArray(state.tableHiddenColumns) ? state.tableHiddenColumns : []);
-    if (hidden) cur.add(id);
-    else cur.delete(id);
-    state.tableHiddenColumns = Array.from(cur);
-  }
-
-  function hiddenTableColumnCount() {
-    let n = isTableColumnHidden("status") ? 1 : 0;
-    for (const c of state.tableColumns) if (isTableColumnHidden(c.id)) n++;
-    return n;
-  }
-
-  function updateTableColumnsButton() {
-    const btn = document.getElementById("table-columns-btn");
-    if (!btn) return;
-    const hidden = hiddenTableColumnCount();
-    if (hidden === 0) {
-      btn.textContent = "Columns: All";
-      btn.classList.remove("active");
-      btn.title = "Choose which columns are shown";
-    } else {
-      btn.textContent = hidden === 1 ? "1 column hidden" : `${hidden} columns hidden`;
-      btn.classList.add("active");
-      btn.title = "Choose which columns are shown (click to change)";
-    }
-  }
-
-  let tableColumnsPopupHandle = null;
-  function openTableColumnsPopup(anchor) {
-    if (tableColumnsPopupHandle) { tableColumnsPopupHandle.close(); return; }
-    const popup = document.createElement("div");
-    popup.className = "tag-popup columns-popup";
-
-    function render() {
-      const entries = [{ id: "status", name: "Status" }, ...state.tableColumns.map((c) => ({ id: c.id, name: c.name }))];
-      let html = `<div class="tag-popup-title">Show columns</div>`;
-      html += `<button class="tag-option" data-action="all">
-        <span class="tag-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
-        <span class="tag-option-name">Show all</span>
-      </button>`;
-      html += `<div class="tag-option static" title="The Title column is always shown">
-        <span class="tag-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
-        <span class="tag-option-name">Title</span>
-        <span class="tag-check">✓</span>
-      </div>`;
-      html += `<div class="tag-list">`;
-      for (const en of entries) {
-        const shown = !isTableColumnHidden(en.id);
-        html += `<button class="tag-option${shown ? " active" : ""}" data-col-id="${escapeHtml(en.id)}">
-          <span class="tag-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
-          <span class="tag-option-name"></span>
-          <span class="tag-check">${shown ? "✓" : ""}</span>
-        </button>`;
-      }
-      html += `</div>`;
-      popup.innerHTML = html;
-
-      const names = popup.querySelectorAll(".tag-list .tag-option-name");
-      entries.forEach((en, i) => { if (names[i]) names[i].textContent = en.name; });
-
-      popup.querySelectorAll("button.tag-option").forEach((opt) => {
-        opt.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (opt.dataset.action === "all") {
-            state.tableHiddenColumns = [];
-          } else {
-            const id = opt.dataset.colId;
-            setTableColumnHidden(id, !isTableColumnHidden(id));
-          }
-          save();
-          render();
-          renderTable();
-        });
-      });
-    }
-
-    render();
-    document.body.appendChild(popup);
-    const rect = anchor.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    let left = rect.right - popupRect.width;
-    if (left + popupRect.width > window.innerWidth - 8) left = window.innerWidth - popupRect.width - 8;
-    if (left < 8) left = 8;
-    popup.style.left = left + "px";
-    const top = rect.bottom + 6;
-    popup.style.top = top + "px";
-    // Whatever the list's own cap, the popup must end above the window's edge.
-    popup.style.maxHeight = Math.max(120, window.innerHeight - top - 8) + "px";
-
-    function onOutside(e) {
-      if (popup.contains(e.target) || e.target === anchor) return;
-      close();
-    }
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    function close() {
-      popup.remove();
-      document.removeEventListener("mousedown", onOutside, true);
-      document.removeEventListener("keydown", onKey);
-      tableColumnsPopupHandle = null;
-    }
-    document.addEventListener("mousedown", onOutside, true);
-    document.addEventListener("keydown", onKey);
-    tableColumnsPopupHandle = { close };
-  }
-
-  function matchesTableFilters(note) {
-    const f = state.tableFilters || {};
-    if (f.title) {
-      if (!(note.title || "").toLowerCase().includes(f.title.toLowerCase())) return false;
-    }
-    // A filter typed into a column that has since been hidden is invisible
-    // and unclearable, so it no longer narrows the rows until the column is
-    // shown again.
-    const statusList = isTableColumnHidden("status") ? [] : getStatusFilterList();
-    if (statusList.length) {
-      if (!statusList.includes(note.columnId || "")) return false;
-    }
-    for (const col of visibleTableColumns()) {
-      const v = f[col.id];
-      if (!v) continue;
-      const cell = cellToText(col, note.tableCells && note.tableCells[col.id]);
-      if (!cell.toLowerCase().includes(v.toLowerCase())) return false;
-    }
-    return true;
-  }
-
-  function applyTableSort(notes) {
-    const s = state.tableSort;
-    if (!s) return notes;
-    let col;
-    if (s.columnId === "title" || s.columnId === "status") col = { type: "text" };
-    else col = state.tableColumns.find((c) => c.id === s.columnId);
-    if (!col) return notes;
-    const valueOf = (note) => {
-      if (s.columnId === "title") return (note.title || "").toString();
-      if (s.columnId === "status") {
-        const kc = columnsForNote(note).find((c) => c.id === note.columnId);
-        return kc ? kc.name : "";
-      }
-      const raw = ((note.tableCells && note.tableCells[s.columnId]) || "").toString();
-      // Sorting a link or rich text column on its stored form would order by
-      // markup; order it by what the cell actually reads as instead.
-      return cellToText(col, raw);
-    };
-    const sorted = notes.slice();
-    sorted.sort((a, b) => {
-      const va = valueOf(a), vb = valueOf(b);
-      if (!va && vb) return 1;
-      if (va && !vb) return -1;
-      if (!va && !vb) return 0;
-      let cmp;
-      if (col.type === "numeric") {
-        const na = parseFloat(va), nb = parseFloat(vb);
-        if (Number.isNaN(na) && Number.isNaN(nb)) cmp = 0;
-        else if (Number.isNaN(na)) cmp = 1;
-        else if (Number.isNaN(nb)) cmp = -1;
-        else cmp = na - nb;
-      } else if (col.type === "date") {
-        cmp = va.localeCompare(vb);
-      } else {
-        cmp = va.localeCompare(vb, undefined, { numeric: true, sensitivity: "base" });
-      }
-      return s.dir === "desc" ? -cmp : cmp;
-    });
-    return sorted;
-  }
 
   // A link cell isn't a control you type into — it's the links themselves,
   // clickable where they sit, with one button to open the editor. Rebuilt in
@@ -21956,578 +21258,6 @@ th{background:#eee;text-align:left;font-weight:600}
     document.addEventListener("mousedown", onOutside, true);
     document.addEventListener("keydown", onKey);
     pageColorPopupHandle = { close, destroy: close };
-  }
-
-  function applyColumnWidth(th, columnId) {
-    const w = state.tableColumnWidths && state.tableColumnWidths[columnId];
-    if (w && Number.isFinite(w) && w > 0) {
-      const px = w + "px";
-      th.style.width = px;
-      th.style.minWidth = px;
-      th.style.maxWidth = px;
-    }
-  }
-
-  function makeSortButton(columnId) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "col-sort";
-    btn.title = "Sort by this column";
-    btn.textContent = sortGlyph(columnId);
-    if (state.tableSort && state.tableSort.columnId === columnId) {
-      btn.classList.add("active");
-    }
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      cycleSort(columnId);
-    });
-    btn.addEventListener("mousedown", (e) => e.stopPropagation());
-    return btn;
-  }
-
-  function attachColumnDragHandlers(th, col) {
-    th.draggable = true;
-    th.addEventListener("dragstart", (e) => {
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", col.id);
-      th.classList.add("dragging");
-    });
-    th.addEventListener("dragend", () => {
-      th.classList.remove("dragging");
-      document.querySelectorAll(".notes-table th.drop-left, .notes-table th.drop-right")
-        .forEach((el) => el.classList.remove("drop-left", "drop-right"));
-    });
-    th.addEventListener("dragover", (e) => {
-      if (th.classList.contains("dragging")) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      const rect = th.getBoundingClientRect();
-      const after = e.clientX > rect.left + rect.width / 2;
-      th.classList.remove(after ? "drop-left" : "drop-right");
-      th.classList.add(after ? "drop-right" : "drop-left");
-    });
-    th.addEventListener("dragleave", () => {
-      th.classList.remove("drop-left", "drop-right");
-    });
-    th.addEventListener("drop", (e) => {
-      e.preventDefault();
-      th.classList.remove("drop-left", "drop-right");
-      const srcId = e.dataTransfer.getData("text/plain");
-      if (!srcId || srcId === col.id) return;
-      const rect = th.getBoundingClientRect();
-      const after = e.clientX > rect.left + rect.width / 2;
-      reorderTableColumn(srcId, col.id, after);
-    });
-  }
-
-  function renderTable() {
-    const head = document.getElementById("table-head");
-    const body = document.getElementById("table-body");
-    if (!head || !body) return;
-
-    updateShowHiddenButtons();
-    updateTagFilterButton("table-tag-filter-btn", "tableTagFilter");
-    updateTableColumnsButton();
-    updateTableViewsButton();
-    const showStatus = !isTableColumnHidden("status");
-    const shownColumns = visibleTableColumns();
-    head.innerHTML = "";
-    const headRow = document.createElement("tr");
-
-    const colorTh = document.createElement("th");
-    colorTh.className = "color-col";
-    colorTh.title = "Row color";
-    headRow.appendChild(colorTh);
-
-    const titleTh = document.createElement("th");
-    titleTh.className = "title-col";
-    const titleLbl = document.createElement("span");
-    titleLbl.className = "col-name-static";
-    titleLbl.textContent = "Title";
-    titleTh.appendChild(titleLbl);
-    const tagsToggle = document.createElement("button");
-    tagsToggle.type = "button";
-    tagsToggle.className = "title-tags-toggle" + (state.tableShowTitleTags !== false ? " on" : "");
-    tagsToggle.textContent = state.tableShowTitleTags !== false ? "Tags ✓" : "Tags";
-    tagsToggle.title = state.tableShowTitleTags !== false ? "Hide tags in this column" : "Show tags in this column";
-    tagsToggle.addEventListener("mousedown", (e) => e.stopPropagation());
-    tagsToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.tableShowTitleTags = state.tableShowTitleTags === false;
-      save();
-      renderTable();
-    });
-    titleTh.appendChild(tagsToggle);
-    titleTh.appendChild(makeSortButton("title"));
-    applyColumnWidth(titleTh, "title");
-    headRow.appendChild(titleTh);
-
-    if (showStatus) {
-      const statusTh = document.createElement("th");
-      statusTh.className = "status-col";
-      const statusLbl = document.createElement("span");
-      statusLbl.className = "col-name-static";
-      statusLbl.textContent = "Status";
-      statusTh.appendChild(statusLbl);
-      statusTh.appendChild(makeSortButton("status"));
-      applyColumnWidth(statusTh, "status");
-      headRow.appendChild(statusTh);
-    }
-
-    for (const col of shownColumns) {
-      const th = document.createElement("th");
-      th.dataset.colId = col.id;
-
-      const handle = document.createElement("span");
-      handle.className = "col-drag";
-      handle.title = "Drag to reorder";
-      handle.textContent = "⋮⋮";
-      th.appendChild(handle);
-
-      const nameEl = document.createElement("span");
-      nameEl.className = "col-name";
-      nameEl.contentEditable = "true";
-      nameEl.spellcheck = false;
-      nameEl.draggable = false;
-      nameEl.textContent = col.name;
-      nameEl.addEventListener("mousedown", (e) => e.stopPropagation());
-      nameEl.addEventListener("focus", () => { th.draggable = false; });
-      nameEl.addEventListener("blur", () => {
-        th.draggable = true;
-        const v = nameEl.textContent.trim();
-        if (v && v !== col.name) renameTableColumn(col.id, v);
-        else nameEl.textContent = col.name;
-      });
-      nameEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
-        if (e.key === "Escape") { nameEl.textContent = col.name; nameEl.blur(); }
-      });
-      th.appendChild(nameEl);
-
-      const typeChip = document.createElement("button");
-      typeChip.type = "button";
-      typeChip.className = "col-type";
-      typeChip.title = "Edit column type & options";
-      typeChip.textContent = col.type || "text";
-      typeChip.addEventListener("click", (e) => {
-        e.stopPropagation();
-        editTableColumn(col.id);
-      });
-      typeChip.addEventListener("mousedown", (e) => e.stopPropagation());
-      th.appendChild(typeChip);
-
-      th.appendChild(makeSortButton(col.id));
-
-      const del = document.createElement("button");
-      del.className = "col-delete";
-      del.title = "Delete column";
-      del.textContent = "×";
-      del.addEventListener("click", () => deleteUserTableColumn(col.id));
-      del.addEventListener("mousedown", (e) => e.stopPropagation());
-      th.appendChild(del);
-
-      attachColumnDragHandlers(th, col);
-      applyColumnWidth(th, col.id);
-
-      headRow.appendChild(th);
-    }
-
-    const plusTh = document.createElement("th");
-    plusTh.className = "add-col";
-    const plusBtn = document.createElement("button");
-    plusBtn.type = "button";
-    plusBtn.textContent = "+ Column";
-    plusBtn.addEventListener("click", addTableColumn);
-    plusTh.appendChild(plusBtn);
-    headRow.appendChild(plusTh);
-
-    head.appendChild(headRow);
-
-    const filterRow = document.createElement("tr");
-    filterRow.className = "filter-row";
-
-    const colorFt = document.createElement("th");
-    colorFt.className = "color-col";
-    filterRow.appendChild(colorFt);
-
-    const titleFt = document.createElement("th");
-    titleFt.className = "title-col";
-    const titleIn = document.createElement("input");
-    titleIn.type = "text";
-    titleIn.placeholder = "Filter title…";
-    titleIn.value = (state.tableFilters && state.tableFilters.title) || "";
-    titleIn.addEventListener("input", () => {
-      setTableFilter("title", titleIn.value);
-      renderTableBody();
-    });
-    titleFt.appendChild(titleIn);
-    filterRow.appendChild(titleFt);
-
-    if (showStatus) {
-      const statusFt = document.createElement("th");
-      statusFt.className = "status-col";
-      const statusBtn = document.createElement("button");
-      statusBtn.type = "button";
-      statusBtn.className = "status-filter-btn";
-      updateStatusFilterButton(statusBtn);
-      statusBtn.addEventListener("mousedown", (e) => e.stopPropagation());
-      statusBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openStatusFilterPopup(statusBtn);
-      });
-      statusFt.appendChild(statusBtn);
-      filterRow.appendChild(statusFt);
-    }
-
-    for (const col of shownColumns) {
-      const ft = document.createElement("th");
-      const inEl = document.createElement("input");
-      inEl.type = "text";
-      inEl.placeholder = "Filter…";
-      inEl.value = (state.tableFilters && state.tableFilters[col.id]) || "";
-      inEl.addEventListener("input", () => {
-        setTableFilter(col.id, inEl.value);
-        renderTableBody();
-      });
-      ft.appendChild(inEl);
-      filterRow.appendChild(ft);
-    }
-
-    filterRow.appendChild(document.createElement("th"));
-    head.appendChild(filterRow);
-
-    renderTableBody();
-  }
-
-  function renderTableBody() {
-    const body = document.getElementById("table-body");
-    if (!body) return;
-    updateTableViewsButton();
-    body.innerHTML = "";
-    const q = state.search.trim();
-    const filtered = state.notes.filter(
-      (n) => !isNoteHiddenFromViews(n) && matchesSearch(n, q) && matchesTableFilters(n) && matchesTagFilter(n, "tableTagFilter") && matchesFolderFilter(n)
-    );
-    const visible = applyTableSort(filtered);
-    const showStatus = !isTableColumnHidden("status");
-    const shownColumns = visibleTableColumns();
-    const totalCols = shownColumns.length + (showStatus ? 4 : 3);
-
-    const countEl = document.getElementById("table-row-count");
-    if (countEl) {
-      const total = state.notes.filter((n) => !isNoteHiddenFromViews(n) && matchesFolderFilter(n)).length;
-      const shown = visible.length;
-      const noun = shown === 1 ? "row" : "rows";
-      const totalText = shown === total ? `${shown} ${noun}` : `${shown} of ${total} ${noun}`;
-      // Break the visible rows down by status.
-      const counts = new Map();
-      for (const note of visible) {
-        const kc = columnsForNote(note).find((c) => c.id === note.columnId);
-        const name = kc ? kc.name : "No status";
-        counts.set(name, (counts.get(name) || 0) + 1);
-      }
-      const ordered = [];
-      const seen = new Set();
-      for (const c of scopedColumns()) {
-        if (counts.has(c.name)) { ordered.push([c.name, counts.get(c.name)]); seen.add(c.name); }
-      }
-      for (const [name, n] of counts) {
-        if (!seen.has(name)) ordered.push([name, n]);
-      }
-      let html = `<span class="trc-total">${escapeHtml(totalText)}</span>`;
-      let plain = totalText;
-      if (ordered.length) {
-        const chips = ordered.map(([name, n]) =>
-          `<span class="trc-name">${escapeHtml(name)}:</span> <span class="trc-count">${n}</span>`
-        );
-        html += `<span class="trc-sep">  ·  </span>` + chips.join(`<span class="trc-sep"> | </span>`);
-        plain += "  ·  " + ordered.map(([name, n]) => `${name}: ${n}`).join(" | ");
-      }
-      countEl.innerHTML = html;
-      countEl.title = plain;
-    }
-
-    if (visible.length === 0) {
-      const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = totalCols;
-      td.className = "empty";
-      td.textContent = q ? "No notes match your search" : "No notes yet — create one from the List view";
-      tr.appendChild(td);
-      body.appendChild(tr);
-      return;
-    }
-
-    for (const note of visible) {
-      const tr = document.createElement("tr");
-      if (note.hidden) tr.classList.add("row-hidden-note");
-      if (note.rowBg) {
-        tr.classList.add("row-colored");
-        tr.style.background = note.rowBg;
-      }
-
-      const colorTd = document.createElement("td");
-      colorTd.className = "color-col";
-      const colorCell = document.createElement("span");
-      colorCell.className = "row-color-cell";
-      const colorBtn = document.createElement("button");
-      colorBtn.type = "button";
-      colorBtn.className = "row-color-input";
-      colorBtn.title = "Pick row color";
-      if (note.rowBg) colorBtn.style.background = note.rowBg;
-      const colorReset = document.createElement("button");
-      colorReset.type = "button";
-      colorReset.className = "row-color-reset";
-      colorReset.title = "Clear row color";
-      colorReset.textContent = "×";
-      colorReset.hidden = !note.rowBg;
-      function paintRowTds(color) {
-        tr.querySelectorAll("td").forEach((td) => {
-          td.style.background = color || "";
-        });
-      }
-      function setRowColor(color) {
-        if (color) {
-          note.rowBg = color;
-          tr.classList.add("row-colored");
-          tr.style.background = color;
-          paintRowTds(color);
-          colorBtn.style.background = color;
-          colorReset.hidden = false;
-        } else {
-          delete note.rowBg;
-          tr.classList.remove("row-colored");
-          tr.style.background = "";
-          paintRowTds("");
-          colorBtn.style.background = "";
-          colorReset.hidden = true;
-        }
-        save();
-      }
-      colorBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openRowColorPopup(colorBtn, note, setRowColor);
-      });
-      colorReset.addEventListener("click", () => setRowColor(null));
-      colorCell.appendChild(colorBtn);
-      colorCell.appendChild(colorReset);
-      colorTd.appendChild(colorCell);
-      tr.appendChild(colorTd);
-
-      const titleTd = document.createElement("td");
-      titleTd.className = "title-col";
-      const link = document.createElement("a");
-      link.href = "#";
-      link.className = "note-link";
-      link.textContent = note.title || "Untitled";
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        state.activeId = note.id;
-        save();
-        openNoteModal();
-      });
-      titleTd.appendChild(link);
-      const titleTags = state.tableShowTitleTags !== false ? getNoteTags(note) : [];
-      if (titleTags.length > 0) {
-        const tagWrap = document.createElement("div");
-        tagWrap.className = "note-tags";
-        for (const tag of titleTags) {
-          const pill = document.createElement("span");
-          pill.className = "note-tag";
-          pill.style.background = tag.color;
-          pill.textContent = tag.name;
-          tagWrap.appendChild(pill);
-        }
-        titleTd.appendChild(tagWrap);
-      }
-      tr.appendChild(titleTd);
-
-      if (showStatus) {
-        const statusTd = document.createElement("td");
-        statusTd.className = "status-col";
-        const statusSel = document.createElement("select");
-        statusSel.className = "cell-input";
-        statusSel.appendChild(new Option("—", ""));
-        const noteCols = columnsForNote(note);
-        for (const kc of noteCols) {
-          statusSel.appendChild(new Option(kc.name, kc.id));
-        }
-        const hasMatch = noteCols.some((c) => c.id === note.columnId);
-        statusSel.value = hasMatch ? note.columnId : "";
-        statusSel.addEventListener("change", () => {
-          note.columnId = statusSel.value || null;
-          save();
-        });
-        statusTd.appendChild(statusSel);
-        tr.appendChild(statusTd);
-      }
-
-      for (const col of shownColumns) {
-        const td = document.createElement("td");
-        td.appendChild(makeFieldInput(col, note, { className: "cell-input" }));
-        tr.appendChild(td);
-      }
-
-      tr.appendChild(document.createElement("td"));
-      if (note.rowBg) paintRowTds(note.rowBg);
-      body.appendChild(tr);
-    }
-
-    applyTableColors();
-  }
-
-  function applyTableColors() {
-    const areaEl = document.querySelector("#table-area .table-scroll");
-    const tableEl = document.querySelector("#table-area .notes-table");
-    const areaBg = getViewColor("tableAreaBg");
-    const tableBg = getViewColor("tableBg");
-    if (areaEl) areaEl.style.background = areaBg || "";
-    if (tableEl) {
-      tableEl.style.background = tableBg || "";
-      if (tableBg) tableEl.style.setProperty("--sticky-bg", tableBg);
-      else tableEl.style.removeProperty("--sticky-bg");
-    }
-  }
-
-  let tableColorPopupHandle = null;
-
-  function openTableColorPopup(anchor) {
-    if (tableColorPopupHandle) { tableColorPopupHandle.close(); return; }
-    const popup = document.getElementById("table-color-popup");
-    if (!popup) return;
-    const areaIn = popup.querySelector(".tc-area-input");
-    const tableIn = popup.querySelector(".tc-table-input");
-    const areaReset = popup.querySelector('.pc-reset[data-target="table-area"]');
-    const tableReset = popup.querySelector('.pc-reset[data-target="table"]');
-    const areaEl = document.querySelector("#table-area .table-scroll");
-    const tableEl = document.querySelector("#table-area .notes-table");
-    const scopeEl = popup.querySelector(".pc-scope");
-    if (scopeEl) scopeEl.innerHTML = viewColorScopeHtml();
-
-    areaIn.value = getViewColor("tableAreaBg") || effectiveBg(areaEl);
-    tableIn.value = getViewColor("tableBg") || effectiveBg(tableEl);
-
-    popup.hidden = false;
-    const rect = anchor.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    let left = rect.right - popupRect.width;
-    if (left < 8) left = 8;
-    if (left + popupRect.width > window.innerWidth - 8) {
-      left = window.innerWidth - popupRect.width - 8;
-    }
-    popup.style.left = left + "px";
-    popup.style.top = (rect.bottom + 6) + "px";
-
-    function onAreaInput() {
-      setViewColor("tableAreaBg", areaIn.value);
-      applyTableColors();
-      save();
-    }
-    function onTableInput() {
-      setViewColor("tableBg", tableIn.value);
-      applyTableColors();
-      save();
-    }
-    // After a reset the swatch shows what the view now falls back to — the All
-    // tab's colour or the theme's.
-    function onAreaReset() {
-      setViewColor("tableAreaBg", null);
-      applyTableColors();
-      areaIn.value = getViewColor("tableAreaBg") || effectiveBg(areaEl);
-      save();
-    }
-    function onTableReset() {
-      setViewColor("tableBg", null);
-      applyTableColors();
-      tableIn.value = getViewColor("tableBg") || effectiveBg(tableEl);
-      save();
-    }
-    function onOutside(e) {
-      if (popup.contains(e.target) || e.target === anchor) return;
-      close();
-    }
-    function onKey(e) {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
-    }
-    const teardownPresets = wirePresetEdit(popup, [
-      { rowEl: popup.querySelector('.color-presets-row[data-slot="area"]'),
-        onPick: (c) => { areaIn.value = c; onAreaInput(); } },
-      { rowEl: popup.querySelector('.color-presets-row[data-slot="table"]'),
-        onPick: (c) => { tableIn.value = c; onTableInput(); } },
-    ]);
-
-    function close() {
-      popup.hidden = true;
-      areaIn.removeEventListener("input", onAreaInput);
-      tableIn.removeEventListener("input", onTableInput);
-      areaReset.removeEventListener("click", onAreaReset);
-      tableReset.removeEventListener("click", onTableReset);
-      document.removeEventListener("mousedown", onOutside, true);
-      document.removeEventListener("keydown", onKey);
-      teardownPresets();
-      tableColorPopupHandle = null;
-    }
-
-    areaIn.addEventListener("input", onAreaInput);
-    tableIn.addEventListener("input", onTableInput);
-    areaReset.addEventListener("click", onAreaReset);
-    tableReset.addEventListener("click", onTableReset);
-    document.addEventListener("mousedown", onOutside, true);
-    document.addEventListener("keydown", onKey);
-    tableColorPopupHandle = { close, destroy: close };
-  }
-
-  let rowColorPopupHandle = null;
-
-  function openRowColorPopup(anchor, note, setRowColor) {
-    if (rowColorPopupHandle) rowColorPopupHandle.close();
-    const popup = document.getElementById("row-color-popup");
-    if (!popup) return;
-    const customIn = popup.querySelector(".rc-input");
-    const clearBtn = popup.querySelector('.pc-reset[data-target="row"]');
-
-    customIn.value = note.rowBg || "#ffffff";
-
-    popup.hidden = false;
-    const rect = anchor.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    let left = rect.left;
-    if (left + popupRect.width > window.innerWidth - 8) {
-      left = window.innerWidth - popupRect.width - 8;
-    }
-    if (left < 8) left = 8;
-    popup.style.left = left + "px";
-    popup.style.top = (rect.bottom + 6) + "px";
-
-    function onCustom() { setRowColor(customIn.value); }
-    function onClear() { setRowColor(null); customIn.value = "#ffffff"; close(); }
-    function onOutside(e) {
-      if (popup.contains(e.target) || e.target === anchor) return;
-      close();
-    }
-    function onKey(e) {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
-    }
-    function close() {
-      popup.hidden = true;
-      customIn.removeEventListener("input", onCustom);
-      clearBtn.removeEventListener("click", onClear);
-      document.removeEventListener("mousedown", onOutside, true);
-      document.removeEventListener("keydown", onKey);
-      teardownPresets();
-      rowColorPopupHandle = null;
-    }
-
-    const teardownPresets = wirePresetEdit(popup, [
-      { rowEl: popup.querySelector('.color-presets-row[data-slot="row"]'),
-        onPick: (c) => { setRowColor(c); close(); } },
-    ]);
-
-    customIn.addEventListener("input", onCustom);
-    clearBtn.addEventListener("click", onClear);
-    document.addEventListener("mousedown", onOutside, true);
-    document.addEventListener("keydown", onKey);
-    rowColorPopupHandle = { close, destroy: close };
   }
 
   function collectAllTasks() {
@@ -24108,12 +22838,11 @@ th{background:#eee;text-align:left;font-weight:600}
   document.querySelectorAll(".view-tab[data-view]").forEach((tab) => {
     tab.addEventListener("click", () => setView(tab.dataset.view));
   });
-  $("#table-add-column").addEventListener("click", addTableColumn);
-  $("#table-reset-filters").addEventListener("click", resetAllFilters);
+  $("#board-add-column").addEventListener("click", addColumn);
+  $("#board-reset-filters").addEventListener("click", resetAllFilters);
   $("#tasks-reset-filters").addEventListener("click", resetAllFilters);
   $("#list-reset-filters").addEventListener("click", resetAllFilters);
-  $("#table-export-excel").addEventListener("click", exportTableToExcel);
-  $("#table-export-pptx").addEventListener("click", exportTableToPptx);
+  $("#board-export-pptx").addEventListener("click", exportBoardToPptx);
   document.querySelectorAll(".tasks-layout-btn").forEach((btn) => {
     btn.addEventListener("click", () => setTasksLayout(btn.dataset.layout));
   });
@@ -24122,7 +22851,11 @@ th{background:#eee;text-align:left;font-weight:600}
     save();
     renderTasks();
   });
-  $("#table-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
+  $("#board-color-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    openBoardColorPopup(e.currentTarget);
+  });
+  $("#board-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
   $("#tasks-show-hidden-btn").addEventListener("click", toggleShowHiddenNotes);
   $("#tasks-swimlane-select").addEventListener("change", (e) => {
     state.tasksSwimlane = e.target.value || null;
@@ -24145,27 +22878,21 @@ th{background:#eee;text-align:left;font-weight:600}
     openTasksColorPopup(e.currentTarget);
   });
   $("#tasks-add-column").addEventListener("click", addTaskStage);
-  $("#table-tag-filter-btn").addEventListener("click", (e) => {
+  $("#board-swimlane-select").addEventListener("change", (e) => {
+    const v = e.target.value;
+    state.boardSwimlaneField = v || null;
+    save();
+    renderBoard();
+  });
+  $("#board-tag-filter-btn").addEventListener("click", (e) => {
     e.stopPropagation();
     openTagFilterPopup(e.currentTarget, {
-      popupId: "table-tag-filter-popup",
-      btnId: "table-tag-filter-btn",
-      filterKey: "tableTagFilter",
-      titleText: "Filter table by tag",
-      onChange: renderTableBody,
+      popupId: "board-tag-filter-popup",
+      btnId: "board-tag-filter-btn",
+      filterKey: "boardTagFilter",
+      titleText: "Filter board by tag",
+      onChange: renderBoard,
     });
-  });
-  $("#table-color-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTableColorPopup(e.currentTarget);
-  });
-  $("#table-columns-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTableColumnsPopup(e.currentTarget);
-  });
-  $("#table-views-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    openTableViewsPopup(e.currentTarget);
   });
   const themeToggleBtn = $("#theme-toggle");
   const themeMenu = $("#theme-menu");
@@ -24513,7 +23240,7 @@ th{background:#eee;text-align:left;font-weight:600}
   function aiScopeLabel(scope) {
     if (scope === "note") return "the note currently open";
     if (scope === "view") {
-      if (state.view === "table") return "the rows shown in the Table view";
+      if (state.view === "board") return "the notes shown as cards on the Board view";
       if (state.view === "tasks") return "the notes behind the Tasks view";
       return "the notes listed in the notepad's sidebar";
     }
@@ -24547,52 +23274,59 @@ th{background:#eee;text-align:left;font-weight:600}
     return ids.map((id) => id === UNTAGGED_FILTER_TOKEN ? "(untagged)" : ((state.tags.find((t) => t.id === id) || {}).name || "")).filter(Boolean).join(", ");
   }
 
-  // The Table's rows as rendered: the same search, filters, tag and folder
-  // scope, hidden-note rule and sort.
-  function viewTableRows() {
-    const q = (state.search || "").trim();
-    const filtered = state.notes.filter(
-      (n) => !isNoteHiddenFromViews(n) && matchesSearch(n, q) && matchesTableFilters(n) && matchesTagFilter(n, "tableTagFilter") && matchesFolderFilter(n)
-    );
-    return applyTableSort(filtered);
+  // The Board's columns as rendered: one entry per column, or per column within
+  // each swimlane, each with the notes it holds in card order.
+  function viewBoardColumns() {
+    const boardCols = scopedColumns();
+    const firstColId = boardCols[0] ? boardCols[0].id : null;
+    const scopedColIds = new Set(boardCols.map((c) => c.id));
+    const swimlaneCol = getSwimlaneColumn();
+    const lanes = swimlaneCol ? computeSwimlaneValues(swimlaneCol) : [null];
+    const groups = [];
+    for (const laneValue of lanes) {
+      for (const col of boardCols) {
+        const notes = state.notes.filter((n) => {
+          if (isNoteHiddenFromViews(n)) return false;
+          const effectiveCol = scopedColIds.has(n.columnId) ? n.columnId : firstColId;
+          if (effectiveCol !== col.id) return false;
+          if (swimlaneCol) {
+            const v = (n.tableCells && n.tableCells[swimlaneCol.id]) || "";
+            if (v !== laneValue) return false;
+          }
+          if (!matchesTagFilter(n, "boardTagFilter")) return false;
+          if (!matchesFolderFilter(n)) return false;
+          return true;
+        });
+        groups.push({ column: col, lane: swimlaneCol ? { column: swimlaneCol, value: laneValue } : null, notes });
+      }
+    }
+    return groups;
   }
 
   function viewVisibleNotes() {
-    if (state.view === "table") return viewTableRows();
+    if (state.view === "board") {
+      const seen = new Set();
+      const notes = [];
+      for (const g of viewBoardColumns()) {
+        for (const n of g.notes) if (!seen.has(n.id)) { seen.add(n.id); notes.push(n); }
+      }
+      return notes;
+    }
     if (state.view === "tasks") return state.notes.slice();
     const q = (state.search || "").trim();
     return state.notes.filter((n) => matchesSearch(n, q) && matchesFolderFilter(n));
   }
 
-  // The Table's filters, sort and columns the same way.
-  function describeTableSettings() {
-    const f = state.tableFilters || {};
-    const q = (state.search || "").trim();
-    const shownColumns = visibleTableColumns();
-    const showStatus = !isTableColumnHidden("status");
-    const filters = [];
-    if (q) filters.push(`search “${q}”`);
-    if (f.title) filters.push(`Title contains “${f.title}”`);
-    const statusList = showStatus ? getStatusFilterList() : [];
-    if (statusList.length) {
-      const names = statusList.map((id) => id === "" ? "(none)" : ((scopedColumns().find((c) => c.id === id) || {}).name || "")).filter(Boolean);
-      filters.push(`Status is ${names.join(" or ")}`);
-    }
-    for (const col of shownColumns) {
-      if (f[col.id]) filters.push(`${col.name} contains “${f[col.id]}”`);
-    }
-    const tagLabel = viewTagFilterLabel("tableTagFilter");
-    if (tagLabel) filters.push(`tags: ${tagLabel}`);
-    if (state.showHiddenNotes) filters.push("notes marked hidden are being shown");
-    let sort = null;
-    const so = state.tableSort;
-    if (so) {
-      const name = so.columnId === "title" ? "Title" : so.columnId === "status" ? "Status"
-        : ((state.tableColumns.find((c) => c.id === so.columnId) || {}).name || "");
-      if (name) sort = `${name}, ${so.dir === "asc" ? "ascending" : "descending"}`;
-    }
-    const hiddenColumns = state.tableColumns.filter((c) => isTableColumnHidden(c.id)).map((c) => c.name);
-    return { filters, sort, shownColumns, showStatus, hiddenColumns };
+  // The Board's scope and settings as short phrases: shown on an exported
+  // deck's cover and told to the AI.
+  function describeBoardSettings() {
+    const settings = [];
+    const tagLabel = viewTagFilterLabel("boardTagFilter");
+    const swimlane = getSwimlaneColumn();
+    if (tagLabel) settings.push(`filtered to tags: ${tagLabel}`);
+    if (swimlane) settings.push(`swimlanes by the “${swimlane.name}” field`);
+    if (state.showHiddenNotes) settings.push("notes marked hidden are being shown");
+    return settings;
   }
 
   const AI_VIEW_MAX_CHARS = 9000;
@@ -24604,28 +23338,25 @@ th{background:#eee;text-align:left;font-weight:600}
     const push = (l) => lines.push(l);
     const clip = (text, max) => (text.length > max ? text.slice(0, max - 1) + "…" : text);
     const noteTitle = (n) => clip((n.title || "Untitled").replace(/\s+/g, " ").trim() || "Untitled", 80);
-    const statusName = (n) => {
-      const c = columnsForNote(n).find((x) => x.id === n.columnId);
-      return c ? c.name : "";
-    };
 
-    if (state.view === "table") {
-      const rows = viewTableRows();
-      const { filters, sort, shownColumns, showStatus, hiddenColumns } = describeTableSettings();
-      const view = activeTableView();
-      push(`The user is looking at the Table view: ${viewFolderLabel()}${view ? `, saved view “${view.name}”` : ""}.`);
-      if (filters.length) push(`Filters: ${filters.join("; ")}.`);
-      if (sort) push(`Sorted by ${sort}.`);
-      const headers = ["Title"].concat(showStatus ? ["Status"] : [], shownColumns.map((c) => c.name));
-      push(`Columns shown: ${headers.join(" | ")}.${hiddenColumns.length ? ` Hidden columns: ${hiddenColumns.join(", ")}.` : ""}`);
-      push(`${rows.length} row${rows.length === 1 ? "" : "s"}, top to bottom:`);
-      rows.slice(0, AI_VIEW_MAX_ITEMS).forEach((n, i) => {
-        const cells = [noteTitle(n)];
-        if (showStatus) cells.push(statusName(n));
-        for (const col of shownColumns) cells.push(clip(cellToText(col, n.tableCells && n.tableCells[col.id]).replace(/\s+/g, " ").trim(), 60));
-        push(`${i + 1}. ${cells.join(" | ")}`);
-      });
-      if (rows.length > AI_VIEW_MAX_ITEMS) push(`…and ${rows.length - AI_VIEW_MAX_ITEMS} more rows.`);
+    if (state.view === "board") {
+      const groups = viewBoardColumns();
+      const swimlane = getSwimlaneColumn();
+      push(`The user is looking at the Board view (a kanban board): ${viewFolderLabel()}.`);
+      const settings = describeBoardSettings();
+      if (settings.length) push(`Board settings: ${settings.join("; ")}.`);
+      const total = groups.reduce((a, g) => a + g.notes.length, 0);
+      push(`Columns left to right${swimlane ? ", within each swimlane" : ""} (${total} card${total === 1 ? "" : "s"} in all):`);
+      let lastLane;
+      for (const g of groups) {
+        if (g.lane && g.lane.value !== lastLane) {
+          lastLane = g.lane.value;
+          push(`Swimlane ${g.lane.column.name}: ${g.lane.value || "(none)"}`);
+        }
+        const shown = g.notes.slice(0, AI_VIEW_MAX_ITEMS).map(noteTitle);
+        const more = g.notes.length - shown.length;
+        push(`- ${g.column.name} (${g.notes.length}): ${shown.length ? shown.join("; ") : "empty"}${more > 0 ? `; …and ${more} more` : ""}`);
+      }
     } else if (state.view === "tasks") {
       push("The user is looking at the Tasks view, which gathers the checkbox tasks from every note.");
     } else {
@@ -24800,7 +23531,7 @@ th{background:#eee;text-align:left;font-weight:600}
     renderList();
     renderFolderTabs();
     renderEditor();
-    if (state.view === "table") renderTable();
+    if (state.view === "board") renderBoard();
     else if (state.view === "tasks") renderTasks();
   }
 
@@ -24813,11 +23544,10 @@ th{background:#eee;text-align:left;font-weight:600}
     "cite something. If the notes don't cover what was asked, say so plainly rather than " +
     "guessing — and say whether widening the context (current note → what's on screen → folder → " +
     "all notes) would likely help.\n\n" +
-    "You are also told which view the user has open — the notepad, the Table or the " +
-    "Tasks view — and, for the Table, what it shows: the rows with their visible columns, " +
-    "filters and sort. Use that when a question " +
-    "refers to what they can see (\"this column\", \"the top row\", \"what's filtered in\"). Rows " +
-    "in that summary are titles only; their contents are in the notes section when the " +
+    "You are also told which view the user has open — the notepad, the kanban Board or " +
+    "the Tasks view — and, for the Board, what it shows: the columns and the cards in each. Use " +
+    "that when a question refers to what they can see (\"this column\", \"what's filtered in\"). " +
+    "Cards in that summary are titles only; their contents are in the notes section when the " +
     "context includes them.\n\n" +
     "Keep answers focused and brief. Lead with the answer, then supporting detail only where it " +
     "changes what the user would do next. Write plain prose; reach for a list only when the " +
